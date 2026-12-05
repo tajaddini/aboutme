@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ParticleEngine } from '@/lib/particles/engine';
 import { sectionController } from '@/lib/sections/controller';
+import { announceParticlesReady } from '@/lib/loading';
 
 /** Hosts the single WebGL canvas and keeps the particle engine in sync with the section controller. */
 export function ParticleStage({ dir, reducedMotion }: { dir: 'ltr' | 'rtl'; reducedMotion: boolean }) {
@@ -54,7 +55,14 @@ export function ParticleStage({ dir, reducedMotion }: { dir: 'ltr' | 'rtl'; redu
       });
       sectionController.setAnimationAvailable(!staticCanvas);
       setReady(true);
-    })().catch(fallback);
+      requestAnimationFrame(() => {
+        if (!cancelled) announceParticlesReady();
+      });
+    })().catch(() => {
+      fallback();
+      // Already on the static canvas: nothing more will render, so do not keep the overlay waiting.
+      if (!cancelled && staticCanvas) announceParticlesReady();
+    });
     return () => {
       cancelled = true;
       sectionController.setAnimationAvailable(false);

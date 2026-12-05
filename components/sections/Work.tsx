@@ -34,7 +34,7 @@ export function Work({ projects, title, active, onSelect }: {
   if (!section.serial) {
     return (
       <div className="section__inner static-content">
-        <h2 className="heading">{title}</h2>
+        <h2 className="section-title">{title}</h2>
         {projects.map((project) => <article key={project.slug}><CardBody project={project} /></article>)}
       </div>
     );

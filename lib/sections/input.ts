@@ -8,8 +8,13 @@ const GESTURE_OWNER = '[data-gesture-owner]';
 const OCEAN_INPUT = '[data-particle-input]';
 
 const GESTURE_GAP_MS = 160;
-const WHEEL_THRESHOLD = 36;
-const SWIPE_MIN_PX = 56;
+/** Wheel distance (px; line/page deltas are scaled to px) one gesture must accumulate to move a section. */
+const WHEEL_THRESHOLD = 90; // one mouse-wheel notch (~100 px) commits; small trackpad nudges do not
+/** Accumulated wheel distance is forgotten after this much idle time (so a stray nudge never adds up). */
+const WHEEL_ACC_RESET_MS = 450;
+/** Touch swipe: at least this many px or this share of the viewport height, whichever is larger. */
+const SWIPE_MIN_PX = 90;
+const SWIPE_MIN_VH = 0.12;
 
 /** Leave diagonal motion unclaimed until one axis clearly wins. */
 export function touchAxis(dx: number, dy: number): 'x' | 'y' | null {
@@ -46,10 +51,8 @@ export function bindSectionInput(controller: SectionController): () => void {
   const onWheel = (e: WheelEvent) => {
     if (e.ctrlKey) return; // pinch-zoom
     const now = performance.now();
-    if (now - lastWheel > GESTURE_GAP_MS) {
-      wheelAcc = 0;
-      gestureUsed = controller.getState().transitioning;
-    }
+    if (now - lastWheel > GESTURE_GAP_MS) gestureUsed = controller.getState().transitioning;
+    if (now - lastWheel > WHEEL_ACC_RESET_MS) wheelAcc = 0;
     lastWheel = now;
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
     const dy = e.deltaY * unit;
@@ -57,13 +60,16 @@ export function bindSectionInput(controller: SectionController): () => void {
     const dir = Math.sign(dy);
     if (canScroll(scrollRegion(e.target), dir)) {
       gestureUsed = true; // the inner region consumed this gesture; reaching its edge must not jump
+      wheelAcc = 0;
       return;
     }
     e.preventDefault();
     if (gestureUsed || controller.getState().transitioning) return;
+    if (wheelAcc !== 0 && Math.sign(wheelAcc) !== dir) wheelAcc = 0;
     wheelAcc += dy;
     if (Math.abs(wheelAcc) >= WHEEL_THRESHOLD) {
       gestureUsed = true;
+      wheelAcc = 0;
       if (dir > 0) controller.next();
       else controller.prev();
     }
@@ -109,7 +115,7 @@ export function bindSectionInput(controller: SectionController): () => void {
     const { axis, ocean, inner } = touch;
     touch = null;
     if (inner || controller.getState().transitioning) return;
-    if (Math.abs(dy) < SWIPE_MIN_PX || (ocean ? axis ?? touchAxis(dx, dy) : touchAxis(dx, dy)) !== 'y') return;
+    if (Math.abs(dy) < Math.max(SWIPE_MIN_PX, window.innerHeight * SWIPE_MIN_VH) || (ocean ? axis ?? touchAxis(dx, dy) : touchAxis(dx, dy)) !== 'y') return;
     if (dy > 0) controller.next();
     else controller.prev();
   };

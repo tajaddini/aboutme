@@ -13,6 +13,11 @@
   cursor: grabbing;
 }
 
+/* Phones: a tap opens the skill picker. */
+.die[data-tappable] {
+  cursor: pointer;
+}
+
 .canvas {
   display: block;
   width: 100%;

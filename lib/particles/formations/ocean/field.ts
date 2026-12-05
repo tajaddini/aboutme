@@ -13,6 +13,9 @@ const SIM_HZ = 60;
 const FOAM_DECAY = 0.9915;
 const KELVIN = Math.tan((19.47 * Math.PI) / 180);
 const TRAIL_LIFE = 3.4; // seconds a trail sample keeps radiating
+const COAST_DECAY = 0.55; // s, e-folding time of the boat's speed after release
+const COAST_MAX = 2.2; // s, longest drift after release
+const COAST_MIN_SPEED = 45; // px/s, below this the boat has stopped
 const ARM_REACH = 400; // px of path behind the pointer over which the V arms stay bright
 const MAX_RIPPLES = 12;
 const RIPPLE_LIFE = 6.5;
@@ -75,6 +78,8 @@ export class InteractionField {
   /** True when anything is alive; lets the ocean skip sampling when the water is undisturbed. */
   active = false;
   private quietFor = 0;
+  private coasting = false;
+  private coastFor = 0;
 
   /** Covers the world rect [left, right] × [bottom, top] with cells of ~`cell` px. */
   resize(left: number, right: number, bottom: number, top: number, cell: number): void {
@@ -134,6 +139,7 @@ export class InteractionField {
   }
 
   dragStart(x: number, y: number, time: number): void {
+    this.coasting = false;
     this.head = { x, y, vx: 0, vy: 0, clock: performance.now() / 1000, carry: 0 };
     this.trail = this.trail.filter((p) => time - p.time < TRAIL_LIFE);
   }
@@ -173,14 +179,51 @@ export class InteractionField {
     if (this.trail.length > 900) this.trail.splice(0, this.trail.length - 900);
   }
 
+  /** Released: the boat keeps going along its last heading, slowing down until its wake fades out. */
   dragEnd(): void {
+    const h = this.head;
+    if (!h) return;
+    // Velocity is only refreshed by moves; a pause before release means the boat had already stopped.
+    const idle = performance.now() / 1000 - h.clock;
+    const k = Math.exp(-idle / 0.06);
+    h.vx *= k;
+    h.vy *= k;
+    if (Math.hypot(h.vx, h.vy) < COAST_MIN_SPEED) {
+      this.head = null;
+      return;
+    }
+    this.coasting = true;
+    this.coastFor = 0;
+  }
+
+  /** Stops at once (no drift), e.g. when the section is left. */
+  dragCancel(): void {
     this.head = null;
+    this.coasting = false;
+  }
+
+  private coast(dt: number, time: number): void {
+    const h = this.head;
+    if (!h) return;
+    this.coastFor += dt;
+    const decay = Math.exp(-dt / COAST_DECAY);
+    const vx = h.vx * decay;
+    const vy = h.vy * decay;
+    if (Math.hypot(vx, vy) < COAST_MIN_SPEED || this.coastFor > COAST_MAX) {
+      this.dragCancel();
+      return;
+    }
+    this.dragMove(h.x + vx * dt, h.y + vy * dt, time);
+    // dragMove re-estimates velocity from wall-clock time; keep the analytic decay instead.
+    h.vx = vx;
+    h.vy = vy;
   }
 
   /** Advances the field; the foam diffuses at a fixed 60 Hz. */
   step(dt: number, time: number): void {
     if (!this.active) return;
     const { ripples, cell } = this;
+    if (this.coasting) this.coast(dt, time);
     for (let k = ripples.length - 1; k >= 0; k--) {
       const rp = ripples[k];
       const age = time - rp.t0;

@@ -12,6 +12,20 @@
   padding: 0;
 }
 
+/* Section title: top inline-start corner, under the header. */
+.title {
+  position: absolute;
+  top: var(--header-h);
+  inset-inline-start: var(--gutter);
+  z-index: 2;
+  pointer-events: none;
+}
+
+:global(.section:not([data-state])) .title {
+  position: static;
+  margin-bottom: var(--sp-3);
+}
+
 .scrim {
   position: absolute;
   inset: 0;
@@ -78,7 +92,7 @@
   align-items: center;
   column-gap: var(--sp-4);
   row-gap: 0.1rem;
-  padding: 0.85rem 1.1rem;
+  padding: 0.7rem 1rem;
   border-radius: var(--radius-m);
   transition: transform var(--dur-2) var(--ease-out);
 }
@@ -139,7 +153,7 @@
 
 .value {
   grid-area: value;
-  font-size: var(--fs-1);
+  font-size: clamp(1rem, 0.92rem + 0.45vw, 1.2rem);
   font-weight: 640;
   line-height: 1.3;
   color: var(--c-text);
@@ -151,8 +165,8 @@
 
 .arrow {
   grid-area: arrow;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--c-crest);
   transition: transform var(--dur-3) var(--ease-out);
 }
@@ -195,13 +209,59 @@
     gap: var(--sp-6);
   }
 
+  .scroll {
+    padding-top: 1.75rem;
+  }
+
   .heading {
     font-size: var(--fs-3);
   }
 }
 
+/* Phones in portrait: everything fits the screen without scrolling. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .stack {
+    gap: var(--sp-4);
+    padding-block: var(--sp-2);
+  }
+
+  .intro {
+    gap: var(--sp-3);
+  }
+
+  .heading {
+    font-size: var(--fs-2);
+  }
+
+  .lede {
+    font-size: var(--fs--1);
+    line-height: 1.5;
+  }
+
+  .links {
+    gap: 0.1rem;
+  }
+
+  .link {
+    padding: 0.45rem 0.8rem;
+    row-gap: 0;
+  }
+
+  .value {
+    font-size: var(--fs-0);
+  }
+
+  .footer {
+    padding-block: 0.4rem max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
 /* Short landscape phones: keep two columns, tighten type. */
 @media (max-height: 520px) and (orientation: landscape) {
+  .scroll {
+    padding-top: 1rem;
+  }
+
   .scrim {
     background:
       linear-gradient(to top, rgb(11 15 14 / 0.9), rgb(11 15 14 / 0) 4rem),

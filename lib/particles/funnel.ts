@@ -21,11 +21,64 @@ const FALL = 0.07;
 const FLIGHT = 0.25;
 const RANK_BINS = 256;
 
+/** Alpha-weighted centre and extent of the visible particles of a formation (world units). */
+export function artBounds(buf: ParticleBuffers): { cx: number; cy: number; top: number; bottom: number; left: number; right: number } {
+  const p = buf.position;
+  let sx = 0;
+  let sy = 0;
+  let sw = 0;
+  let top = -Infinity;
+  let bottom = Infinity;
+  let left = Infinity;
+  let right = -Infinity;
+  for (let i = 0; i < buf.count; i++) {
+    const a = buf.alpha[i];
+    if (a < 0.05) continue;
+    const x = p[i * 3];
+    const y = p[i * 3 + 1];
+    sx += x * a;
+    sy += y * a;
+    sw += a;
+    if (y > top) top = y;
+    if (y < bottom) bottom = y;
+    if (x < left) left = x;
+    if (x > right) right = x;
+  }
+  if (sw === 0) return { cx: 0, cy: 0, top: 0, bottom: 0, left: 0, right: 0 };
+  return { cx: sx / sw, cy: sy / sw, top, bottom, left, right };
+}
+
+/** Writes the empirical CDF (0..1) of `values` into `out` with a histogram: O(n). */
+export function cdfRank(values: Float32Array, out: Float32Array, bins = 256): void {
+  const n = values.length;
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (values[i] < min) min = values[i];
+    if (values[i] > max) max = values[i];
+  }
+  const span = Math.max(1e-6, max - min);
+  const hist = new Float32Array(bins + 1);
+  for (let i = 0; i < n; i++) hist[Math.min(bins - 1, Math.floor(((values[i] - min) / span) * bins)) + 1]++;
+  for (let b = 1; b <= bins; b++) hist[b] += hist[b - 1];
+  for (let i = 0; i < n; i++) {
+    const pos = ((values[i] - min) / span) * bins;
+    const b = Math.min(bins - 1, Math.floor(pos));
+    out[i] = (hist[b] + (hist[b + 1] - hist[b]) * (pos - b)) / n;
+  }
+}
+
+/** A section transition: snapshot what is on screen, then blend it into the destination formation. */
+export interface SectionTransition {
+  begin(current: ParticleBuffers, target: ParticleBuffers, viewport: Viewport, durationSec: number): void;
+  step(elapsed: number, target: ParticleBuffers, out: ParticleBuffers): boolean;
+}
+
 const [mr, mg, mb] = PALETTE.mallardLight;
 const [pr, pg, pb] = PALETTE.pearlLight;
 const [cr, cg, cb] = PALETTE.crest;
 
-export class FunnelTransition {
+export class FunnelTransition implements SectionTransition {
   private readonly src: ParticleBuffers;
   private readonly rank: Float32Array;
   private readonly start: Float32Array;
@@ -59,14 +112,18 @@ export class FunnelTransition {
     copyBuffers(this.src, current);
     this.duration = durationSec;
     const { width: w, height: h } = viewport;
-    this.fx = 0;
-    this.neckY = h * 0.06;
+    const tp = target.position;
+    // Drip above the destination's art (the portrait, the laptop, the skill icon), not the screen centre:
+    // the neck sits just over the art's top, the cone stays on screen.
+    const art = artBounds(target);
+    this.radius = Math.min(w * 0.22, h * 0.3);
+    const margin = this.radius * 1.05;
+    this.fx = Math.max(-w / 2 + margin, Math.min(w / 2 - margin, art.cx));
+    this.neckY = Math.max(-h * 0.1, Math.min(h * 0.14, art.top + h * 0.03));
     this.mouthY = this.neckY + h * 0.3;
-    this.radius = Math.min(w * 0.26, h * 0.3);
     this.dropRadius = Math.max(4, Math.min(w, h) * 0.008);
 
     // Exit order = empirical CDF of target height (+ jitter), computed with a histogram: O(n).
-    const tp = target.position;
     let minY = Infinity;
     let maxY = -Infinity;
     for (let i = 0; i < n; i++) {

@@ -1,87 +1,130 @@
 /* Work: laptop (particle anchor) + the drawn card + the deck.
-   Landscape: three columns — laptop, drawn card, deck at the inline end (right in EN, left in FA).
-   The deck is a fanned stack of headers: choosing one takes it out of the deck (the others reflow)
-   and unfolds its card out of the header's own rectangle; the previous card folds back.
-   Portrait: the laptop holds the top of the screen behind a cascade deck whose headers sit at the
-   bottom edge of each card; tapping a header lifts that card to the top. */
+   Landscape: laptop | drawn card | deck of playing cards at the inline end (right in EN, left in FA).
+   Portrait: title, laptop area, then a horizontal fan of cards that appears after the laptop has played.
+   Shared pieces: playing-card faces, iridescent sheen, type badge, overlays (card modal, title picker). */
 
-.root {
-  --draw-dur: 560ms;
+/* ==========================================================================
+   Laptop anchor (both layouts)
+   ========================================================================== */
+.anchor {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  cursor: grab;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .root {
-    --draw-dur: 0ms;
+.anchor:active {
+  cursor: grabbing;
+}
+
+/* Touch keeps scrolling/swiping the page and cards; only mouse/pen drag the laptop. */
+@media (pointer: fine) {
+  .anchor {
+    touch-action: none;
   }
 }
 
 /* ==========================================================================
-   Landscape composition
+   Card face: playing-card shell shared by the drawn card, modal, mobile cards
    ========================================================================== */
-.grid {
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.92fr) minmax(17rem, 0.74fr);
-  gap: clamp(0.75rem, 2vw, 2.75rem);
-  align-items: stretch;
-}
-
-.laptop {
+.face {
+  --pad: var(--sp-5);
   position: relative;
-  min-width: 0;
-}
-
-.main {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--sp-4);
-  min-width: 0;
-  min-height: 0;
-  padding-block: var(--sp-2) var(--sp-1);
-}
-
-.title {
-  font-size: var(--fs-2);
-  letter-spacing: -0.01em;
-}
-
-.stage {
-  position: relative;
-  min-height: 0;
-  min-width: 0;
-}
-
-/* The card itself: same box in the stage and while it folds back into the deck. */
-.drawn {
-  position: absolute;
-  inset: 0;
+  isolation: isolate;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
   overflow: hidden;
   border-radius: var(--radius-l);
-  background: var(--c-card-past);
-  box-shadow:
-    0 30px 70px -42px #000,
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
-  transform-origin: 0 0;
-  outline: none;
-  transition:
-    transform var(--draw-dur) var(--ease-out),
-    opacity var(--dur-2) var(--ease-out);
-}
-
-.drawn[data-status='past'] {
+  border: 1px solid rgb(185 227 214 / 0.2);
   background: linear-gradient(160deg, var(--c-card-past-hover), var(--c-card-past) 62%);
+  box-shadow:
+    0 30px 60px -38px #000,
+    0 2px 6px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
 
-.drawn[data-status='current'] {
+.face[data-status='current'] {
   background: linear-gradient(160deg, var(--c-card-current-hover), var(--c-card-current) 62%);
+  border-color: rgb(217 162 78 / 0.3);
 }
 
+/* Iridescent sheen: a slowly turning conic gradient and a sweeping streak, blended into the face. */
+.sheen,
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sheen {
+  overflow: hidden;
+  mix-blend-mode: color-dodge;
+  opacity: 0.38;
+}
+
+.sheen::before {
+  content: '';
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    from 0deg,
+    #8ccbb8,
+    #a9d6e4,
+    #c3a2e0,
+    #f0b6c8,
+    #d9a24e,
+    #9bd9a8,
+    #8ccbb8
+  );
+  animation: sheen-spin 22s linear infinite;
+}
+
+.sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.7) 47%, transparent 62%);
+  background-size: 260% 100%;
+  mix-blend-mode: overlay;
+  animation: sheen-sweep 8s ease-in-out infinite;
+}
+
+.glare {
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  background: radial-gradient(circle at var(--mx, 28%) var(--my, 16%), rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 50%);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+@keyframes sheen-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes sheen-sweep {
+  from {
+    background-position: 130% 0;
+  }
+
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* — Card contents — */
 .head {
   display: grid;
   gap: var(--sp-1);
-  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+  padding: var(--pad, var(--sp-5)) var(--pad, var(--sp-5)) var(--sp-3);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
 .period {
@@ -92,13 +135,39 @@
   color: var(--c-muted);
 }
 
-[data-status='current'] > .head .period {
+[data-status='current'] .period {
   color: var(--c-crest);
 }
 
 :lang(fa) .period {
   font-family: var(--font-ui);
   letter-spacing: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 0.05em 0.65em;
+  border-radius: 999px;
+  border: 1px solid rgb(185 227 214 / 0.3);
+  background: rgb(18 48 42 / 0.55);
+  color: var(--c-pearl-light);
+  font-size: var(--fs--2);
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge[data-type='project'] {
+  border-color: rgb(169 214 228 / 0.34);
+  color: var(--c-pearl-sky);
+}
+
+:lang(fa) .badge {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .cardTitle {
@@ -108,217 +177,456 @@
   text-wrap: balance;
 }
 
+.titleBtn {
+  display: inline;
+  font: inherit;
+  text-align: start;
+  text-wrap: balance;
+}
+
+.titleBtn::after {
+  content: '';
+  display: inline-block;
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  margin-inline-start: 0.55em;
+  border-inline-end: 2px solid var(--c-crest);
+  border-block-end: 2px solid var(--c-crest);
+  transform: translateY(-0.18em) rotate(45deg);
+}
+
 .org {
   font-size: var(--fs--1);
   color: var(--c-pearl-light);
 }
 
-.scroll {
+.bodyWrap {
+  position: relative;
   min-height: 0;
-  padding: var(--sp-1) var(--sp-5) var(--sp-4);
+}
+
+.scroll {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--sp-1) var(--pad, var(--sp-5)) var(--sp-4);
+}
+
+.scroll[data-clamped] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3.4rem), transparent);
+}
+
+.scroll[data-full] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Card links: inline, accent colour, underlined. */
+.body a[data-card] {
+  color: var(--c-crest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.body a[data-card]:hover {
+  text-decoration-thickness: 2px;
+}
+
+.more {
+  position: absolute;
+  inset-block-end: var(--sp-1);
+  inset-inline-start: var(--pad, var(--sp-5));
+  padding: 0.3em 0.95em;
+  border-radius: 999px;
+  border: 1px solid rgb(217 162 78 / 0.5);
+  background: var(--c-bg-raised);
+  color: var(--c-crest);
+  font-size: var(--fs--1);
+  font-weight: 600;
+}
+
+.more:hover {
+  background: var(--c-bg-raised-2);
 }
 
 .tags {
-  padding: 0 var(--sp-5) var(--sp-5);
-}
-
-/* — Deck: fanned header rows, all of them visible, stretched to the column height. — */
-.deck {
-  display: grid;
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 5px;
-  align-content: stretch;
-  min-height: 0;
-  /* Room for the focus ring inside the scroll container. */
-  padding: 4px 6px;
-  margin-inline: -6px;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  margin-inline-start: calc(var(--i, 0) * 2px);
-  border-radius: var(--radius-m);
-  background: var(--c-card-past);
-  text-align: start;
-  transition: background var(--dur-2) var(--ease-out);
-}
-
-.row[data-status='current'] {
-  background: var(--c-card-current);
-}
-
-.row:hover {
-  background: var(--c-card-past-hover);
-}
-
-.row[data-status='current']:hover {
-  background: var(--c-card-current-hover);
-}
-
-.rowIndex {
-  font-family: var(--font-mono);
-  font-size: var(--fs--2);
-  color: var(--c-muted);
-}
-
-:lang(fa) .rowIndex {
-  font-family: var(--font-ui);
-}
-
-.rowText {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-
-.rowTitle {
-  font-size: var(--fs--1);
-  font-weight: 620;
-  line-height: 1.22;
-  color: var(--c-text);
-  text-wrap: balance;
-}
-
-.rowPeriod {
-  font-size: var(--fs--2);
-  color: var(--c-muted);
-}
-
-.row[data-status='current'] .rowPeriod {
-  color: var(--c-crest);
-}
-
-/* — The outline of the card on its way back into the deck. — */
-.ghost {
-  position: fixed;
-  inset: auto;
-  z-index: 30;
-  pointer-events: none;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-  transition:
-    transform 460ms var(--ease-in-out),
-    opacity 460ms linear;
+  padding: 0 var(--pad, var(--sp-5)) var(--pad, var(--sp-5));
 }
 
 /* ==========================================================================
-   Portrait composition: laptop behind, cascade deck in front
+   Landscape composition
    ========================================================================== */
-.portrait {
-  position: relative;
+.desk {
   height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--sp-3);
 }
 
-.band {
+.grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.84fr) minmax(14.5rem, 0.62fr);
+  gap: clamp(0.75rem, 2vw, 2.5rem);
+  align-items: stretch;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The drawn card is ~12% smaller than its column; this box also hosts the tilt variables. */
+.slot {
   position: absolute;
-  inset-block-start: 8%;
-  inset-inline: -3%;
-  height: 42%;
+  inset-block: 6%;
+  inset-inline: 0 12%;
+  z-index: 4;
+}
+
+.drawn {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  transform-origin: 50% 50%;
+}
+
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 700ms var(--ease-out);
+}
+
+.slot[data-hover] .tilt {
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+  will-change: transform;
+}
+
+.slot[data-hover] .glare {
+  opacity: 1;
+}
+
+/* — Deck: overlapping playing cards, the exposed strip of each carries its title. — */
+.deck {
+  --card-h: clamp(4.4rem, 12vh, 6.4rem);
+  position: relative;
+  align-self: center;
+  block-size: 88%;
+  min-height: 0;
+}
+
+.dcard {
+  position: absolute;
+  inset-inline: 8px;
+  inset-block-start: calc((100% - var(--card-h)) * var(--k) / var(--gaps));
+  block-size: var(--card-h);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: start;
+  align-items: start;
+  column-gap: var(--sp-2);
+  row-gap: 2px;
+  padding: 0.55rem 0.85rem;
+  text-align: start;
+  border-radius: var(--radius-m);
+  border: 1px solid rgb(185 227 214 / 0.2);
+  background: linear-gradient(165deg, var(--c-card-past-hover), var(--c-card-past));
+  box-shadow:
+    0 -7px 14px -8px rgb(0 0 0 / 0.85),
+    0 1px 2px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  transform: translateX(var(--shift)) rotate(var(--rot));
+  transition:
+    inset-block-start var(--dur-3) var(--ease-out),
+    transform var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.dcard[data-status='current'] {
+  background: linear-gradient(165deg, var(--c-card-current-hover), var(--c-card-current));
+  border-color: rgb(217 162 78 / 0.3);
+}
+
+.dcard:hover,
+.dcard:focus-visible {
+  transform: translateX(var(--shift)) translateY(-4px) rotate(var(--rot));
+}
+
+.dcard[data-landing] {
+  opacity: 0;
+}
+
+.dTitle {
+  min-width: 0;
+  font-size: var(--fs--1);
+  font-weight: 620;
+  line-height: 1.22;
+  color: var(--c-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dPeriod {
+  grid-column: 1 / -1;
+  font-size: var(--fs--2);
+  color: var(--c-muted);
+}
+
+.dcard[data-status='current'] .dPeriod {
+  color: var(--c-crest);
+}
+
+/* — The previous card on its way back into the deck. — */
+.ghost {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   Portrait composition: title, laptop area, fan of cards
+   ========================================================================== */
+.portrait {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 4fr) minmax(0, 6fr);
+  gap: var(--sp-2);
+}
+
+.deckArea {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  padding-block-end: var(--sp-2);
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 850ms var(--ease-out);
+}
+
+.deckArea:not([data-shown='true']) {
+  visibility: hidden;
   pointer-events: none;
 }
 
-.portrait .title {
-  position: relative;
-  z-index: 2;
+.deckArea[data-shown='true'] {
+  opacity: 1;
+  transform: none;
 }
 
-.stack {
+.fan {
   position: relative;
-  z-index: 1;
-  min-height: 0;
-  margin-block-start: clamp(3.5rem, 15vh, 9rem);
-  --cascade: clamp(26px, 3.7vh, 34px);
+  height: 100%;
+  touch-action: pan-y;
 }
 
-.card {
+.mslot {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: calc(100% - (var(--n) - 1) * var(--cascade));
+  inset-block: 0;
+  inset-inline: 9%;
+  transform-origin: 50% 100%;
+  transform: translateX(calc(var(--d) * var(--dir) * 13% + var(--drag, 0px)))
+    rotate(calc(var(--d) * var(--dir) * 3.2deg)) scale(calc(1 - var(--ad) * 0.07));
+  transition:
+    transform 560ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 300ms var(--ease-out),
+    visibility 0s;
+}
+
+.fan[data-dragging] .mslot {
+  transition: none;
+}
+
+.mslot[data-far] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 560ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    opacity 300ms var(--ease-out),
+    visibility 0s 300ms;
+}
+
+.mopen {
+  height: 100%;
+}
+
+.mopen .face {
+  --pad: var(--sp-4);
+}
+
+.mopen .head {
+  padding-block-start: var(--sp-4);
+  padding-block-end: var(--sp-2);
+}
+
+.mopen .tags {
+  padding-block-end: var(--sp-4);
+}
+
+.peekFace {
+  display: block;
+}
+
+.peek {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--radius-l);
-  background: var(--c-card-past);
-  box-shadow:
-    0 -16px 38px -20px #000,
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
-  transform: translateY(calc(var(--slot) * var(--cascade)));
-  transition: transform var(--dur-3) var(--ease-out);
+  align-items: center;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  block-size: 100%;
+  align-items: flex-start;
+  padding: var(--sp-3) var(--sp-4);
+  text-align: start;
 }
 
-.card[data-status='current'] {
-  background: var(--c-card-current);
-}
-
-.card[data-active='true'][data-status='past'] {
-  background: linear-gradient(170deg, var(--c-card-past-hover), var(--c-card-past) 70%);
-}
-
-.card[data-active='true'][data-status='current'] {
-  background: linear-gradient(170deg, var(--c-card-current-hover), var(--c-card-current) 70%);
-}
-
-.cardOpen {
+/* — Vertical picker: titles as an overlapping column of playing cards. — */
+.pickList {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  flex: 1;
-  min-height: 0;
-  animation: card-open 320ms var(--ease-out);
+  max-block-size: 80dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sp-3) var(--sp-3) var(--sp-5);
 }
 
-@keyframes card-open {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+.pickList li + li {
+  margin-block-start: -0.9rem;
 }
 
-.cardHeader {
-  margin-block-start: auto;
+.pcard {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--sp-3);
-  padding: 5px var(--sp-4) 7px;
+  align-items: start;
+  column-gap: var(--sp-2);
+  inline-size: 100%;
+  min-block-size: 3.9rem;
+  padding: 0.7rem 0.95rem;
   text-align: start;
-  border-radius: 0 0 var(--radius-l) var(--radius-l);
-  box-shadow: inset 0 1px 0 var(--c-hairline);
+  border-radius: var(--radius-m);
+  border: 1px solid rgb(185 227 214 / 0.22);
+  background: linear-gradient(165deg, var(--c-card-past-hover), var(--c-card-past));
+  box-shadow:
+    0 -7px 14px -8px rgb(0 0 0 / 0.85),
+    0 1px 2px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  transform: rotate(var(--rot));
 }
 
-/* Short portrait screens cannot fit a readable body and twelve exposed cascade strips. */
-@media (max-height: 700px) and (orientation: portrait) {
-  .stack {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-block-start: 0;
-    padding: 4px;
+.pcard[data-status='current'] {
+  background: linear-gradient(165deg, var(--c-card-current-hover), var(--c-card-current));
+}
+
+.pcard[data-active] {
+  border-color: var(--c-crest);
+}
+
+/* ==========================================================================
+   Overlays: card modal + picker
+   ========================================================================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  background: rgb(5 9 8 / 0.74);
+  backdrop-filter: blur(6px);
+  animation: overlay-in var(--dur-2) var(--ease-out);
+}
+
+.dialog {
+  position: relative;
+  max-inline-size: 100%;
+  outline: none;
+  animation: dialog-in var(--dur-3) var(--ease-out);
+}
+
+.overlay[data-variant='modal'] .dialog {
+  inline-size: min(46rem, 100%);
+  block-size: min(38rem, 86dvh);
+}
+
+.overlay[data-variant='picker'] .dialog {
+  inline-size: min(22rem, 100%);
+}
+
+.modalFace {
+  --pad: var(--sp-6);
+}
+
+.modalFace .head {
+  padding-inline-end: 3.6rem;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: var(--sp-3);
+  inset-inline-end: var(--sp-3);
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgb(185 227 214 / 0.3);
+  background: rgb(11 15 14 / 0.6);
+}
+
+.close::before,
+.close::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 1rem;
+  block-size: 2px;
+  margin: -1px 0 0 -0.5rem;
+  background: var(--c-text);
+  transform: rotate(45deg);
+}
+
+.close::after {
+  transform: rotate(-45deg);
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+/* Phones: the modal is a full-width sheet. */
+@media (max-width: 720px), (orientation: portrait) {
+  .overlay[data-variant='modal'] {
+    place-items: end stretch;
+    padding: 0;
   }
 
-  .card {
-    position: relative;
-    inset: auto;
-    flex: none;
-    height: auto;
-    transform: none;
-    order: 1;
+  .overlay[data-variant='modal'] .dialog {
+    inline-size: 100%;
+    block-size: min(88dvh, 44rem);
   }
 
-  .card[data-active='true'] {
-    order: 0;
-    height: min(55vh, 310px);
+  .overlay[data-variant='modal'] .face {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
   }
 
-  .cardHeader {
-    min-height: 44px;
+  .modalFace {
+    --pad: var(--sp-4);
   }
 }
 
@@ -327,62 +635,29 @@
    ========================================================================== */
 @media (max-width: 980px) and (orientation: landscape) {
   .grid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(13rem, 0.7fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(13rem, 0.64fr);
   }
 }
 
 @media (max-height: 620px) {
-  .grid {
-    gap: clamp(0.5rem, 1.4vw, 1.25rem);
-  }
-
-  .main {
-    gap: var(--sp-2);
-    padding-block: 0;
-  }
-
-  .title {
-    font-size: var(--fs-1);
-  }
-
-  .deck {
-    gap: 3px;
-    grid-auto-rows: minmax(1.9rem, 1fr);
-  }
-
-  .row {
-    padding: 2px var(--sp-2);
+  .desk {
     gap: var(--sp-2);
   }
 
-  .rowText {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--sp-2);
-  }
-
-  .rowTitle,
-  .rowPeriod {
-    font-size: var(--fs--2);
-    line-height: 1.25;
-  }
-
-  .rowPeriod {
-    white-space: nowrap;
-  }
-
-  .rowIndex {
-    display: none;
+  .face {
+    --pad: var(--sp-4);
   }
 
   .head {
-    padding: var(--sp-3) var(--sp-4) var(--sp-2);
+    padding-block-end: var(--sp-2);
   }
 
-  .scroll,
-  .tags {
-    padding-inline: var(--sp-4);
+  .deck {
+    --card-h: 3.6rem;
+  }
+
+  .dcard {
+    padding: 0.35rem 0.7rem;
   }
 
   .tags {
@@ -391,13 +666,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cardOpen {
+  .sheen::before,
+  .sheen::after,
+  .overlay,
+  .dialog {
     animation: none;
   }
 
-  .card,
-  .drawn,
-  .ghost {
+  .tilt,
+  .dcard,
+  .mslot,
+  .mslot[data-far],
+  .deckArea {
     transition: none;
+  }
+
+  .tilt {
+    transform: none;
   }
 }

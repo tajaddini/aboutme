@@ -11,7 +11,9 @@ import {
 } from 'three';
 import { touchAxis } from '../sections/input';
 import { createGlyphAtlas, GLYPHS } from './atlas';
-import { FunnelTransition } from './funnel';
+import { FunnelTransition, type SectionTransition } from './funnel';
+import { RippleTransition } from './ripple';
+import { StreamTransition } from './stream';
 import { createDigitMaterial } from './material';
 import { getFormationState, subscribeFormationState } from './state';
 import type { Formation, FormationFactory, FrameContext, LayoutContext, ParticleBuffers, Viewport, WorldRect } from './types';
@@ -70,8 +72,10 @@ export class ParticleEngine {
   /** What is on screen; mirrored into the GPU attributes. */
   private render!: ParticleBuffers;
   private funnel!: FunnelTransition;
+  private stream!: StreamTransition;
+  private ripple!: RippleTransition;
   private current = 0;
-  private transition: { to: number; start: number; duration: number } | null = null;
+  private transition: { to: number; start: number; duration: number; via: SectionTransition } | null = null;
   private enteredAt: number[] = [];
   private time = 0;
   private last = 0;
@@ -93,6 +97,8 @@ export class ParticleEngine {
     this.count = particleCount(this.viewport);
     this.render = createBuffers(this.count);
     this.funnel = new FunnelTransition(this.count);
+    this.stream = new StreamTransition(this.count);
+    this.ripple = new RippleTransition(this.count);
     if (this.options.staticCanvas) {
       const ctx = this.canvas.getContext('2d');
       if (!ctx) throw new Error('Canvas 2D is unavailable');
@@ -144,7 +150,10 @@ export class ParticleEngine {
     this.wake();
   }
 
-  /** Morphs to section `index` with the funnel; `start` is the controller's performance.now() stamp. */
+  /**
+   * Morphs to section `index`; `start` is the controller's performance.now() stamp. Going down drips
+   * through the funnel (into the closing ocean: a splash and ring wave); going up flows as a river.
+   */
   transitionTo(index: number, start: number, durationMs: number): void {
     if (this.options.reducedMotion || durationMs <= 0) {
       this.show(index);
@@ -155,8 +164,11 @@ export class ParticleEngine {
     const buf = this.buffers[index];
     this.enteredAt[index] = this.time;
     target.update(this.frameContext(index, 0, 0), buf);
-    this.funnel.begin(this.render, buf, this.viewport, durationMs / 1000);
-    this.transition = { to: index, start, duration: durationMs / 1000 };
+    const from = this.transition ? this.transition.to : this.current;
+    const via: SectionTransition =
+      index < from ? this.stream : index === this.formations.length - 1 ? this.ripple : this.funnel;
+    via.begin(this.render, buf, this.viewport, durationMs / 1000);
+    this.transition = { to: index, start, duration: durationMs / 1000, via };
     this.wake();
   }
 
@@ -349,10 +361,10 @@ export class ParticleEngine {
     this.time += dt;
 
     if (this.transition) {
-      const { to, start, duration } = this.transition;
+      const { to, start, duration, via } = this.transition;
       const elapsed = Math.max(0, (now - start) / 1000);
       this.formations[to].update(this.frameContext(to, dt, Math.min(1, elapsed / duration)), this.buffers[to]);
-      const done = this.funnel.step(elapsed, this.buffers[to], this.render);
+      const done = via.step(elapsed, this.buffers[to], this.render);
       if (done) {
         this.current = to;
         this.transition = null;

@@ -3,6 +3,7 @@
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PageContent } from '@/lib/content/types';
 import { UI_LABELS } from '@/lib/i18n';
+import { LOADING_FADE_MS, LOADING_SHOW_EVENT } from '@/lib/loading';
 import { SECTION_IDS, SECTION_TRANSITION_MS, sectionHash } from '@/lib/sections/sections';
 import styles from './Header.module.css';
 import { useSection } from './useSection';
@@ -10,8 +11,9 @@ import { useSection } from './useSection';
 const NAV = ['about', 'work', 'skills', 'contact'] as const satisfies readonly (typeof SECTION_IDS)[number][];
 const LANGUAGE_FOCUS_KEY = 'portfolio-language-focus';
 
-/** Logo size in px when the surname is docked in the header. */
+/** Logo size in px when the surname is docked in the header (larger on phones, where it has the row to itself). */
 function logoSize(width: number): number {
+  if (width <= 720) return Math.min(30, Math.max(24, width * 0.066));
   return Math.min(24, Math.max(17, width * 0.0125));
 }
 
@@ -122,7 +124,12 @@ export function Header({ content, selection }: { content: PageContent; selection
   );
 
   return (
-    <header ref={header} className={styles.header} data-landing={section.serial > 0 ? onLanding : undefined}>
+    <header
+      ref={header}
+      className={styles.header}
+      data-landing={section.serial > 0 ? onLanding : undefined}
+      data-sheet-open={menuOpen}
+    >
       <a ref={brand} className={styles.brand} href="#landing" aria-label={site.name} data-ready={measured}>
         {site.surname}
       </a>
@@ -147,47 +154,57 @@ export function Header({ content, selection }: { content: PageContent; selection
           ))}
         </div>
         {cv}
-        <a
-          ref={language}
-          className={styles.lang}
-          href={`${alternateHref}${selection ? `?${selection}` : ''}${hash}`}
-          hrefLang={otherLang}
-          lang={otherLang}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            try {
-              sessionStorage.setItem(LANGUAGE_FOCUS_KEY, e.currentTarget.href);
-            } catch {
-              // Storage is optional for navigation.
-            }
-          }}
-          onClick={(e) => {
-            if (e.detail !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-            try {
-              sessionStorage.setItem(LANGUAGE_FOCUS_KEY, e.currentTarget.href);
-            } catch {
-              // Storage is optional for navigation.
-            }
-          }}
-        >
-          {site.language_switch}
-        </a>
-        <button
-          ref={menuButton}
-          type="button"
-          className={styles.menuButton}
-          data-menu
-          aria-expanded={menuOpen}
-          aria-controls="menu-sheet"
-          aria-label={UI_LABELS[lang].menu}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          <span className={styles.bars} aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        </button>
+        <div className={styles.pill}>
+          <a
+            ref={language}
+            className={styles.lang}
+            href={`${alternateHref}${selection ? `?${selection}` : ''}${hash}`}
+            hrefLang={otherLang}
+            lang={otherLang}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              try {
+                sessionStorage.setItem(LANGUAGE_FOCUS_KEY, e.currentTarget.href);
+              } catch {
+                // Storage is optional for navigation.
+              }
+            }}
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              const href = e.currentTarget.href;
+              if (e.detail === 0) {
+                try {
+                  sessionStorage.setItem(LANGUAGE_FOCUS_KEY, href);
+                } catch {
+                  // Storage is optional for navigation.
+                }
+              }
+              // Fade the loading overlay in, then navigate, so the switch feels smooth.
+              e.preventDefault();
+              window.dispatchEvent(new Event(LOADING_SHOW_EVENT));
+              const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              window.setTimeout(() => location.assign(href), reduced ? 0 : LOADING_FADE_MS);
+            }}
+          >
+            {site.language_switch}
+          </a>
+          <button
+            ref={menuButton}
+            type="button"
+            className={styles.menuButton}
+            data-menu
+            aria-expanded={menuOpen}
+            aria-controls="menu-sheet"
+            aria-label={UI_LABELS[lang].menu}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <span className={styles.bars} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+        </div>
       </nav>
       <div ref={sheet} id="menu-sheet" className={styles.sheet} data-menu data-open={menuOpen} inert={!menuOpen}>
         {NAV.map((id, k) => (

@@ -1,14 +1,27 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import type { ProjectContent } from '@/lib/content/types';
+import { sectionIndex } from '@/lib/sections/sections';
+import { useSection } from '../../useSection';
 import s from '../Work.module.css';
-import { CardBody } from './Card';
+import { CardBody, Face, TypeBadge } from './Card';
+import { CardModal } from './CardModal';
+import { jitter } from './jitter';
+import { LaptopAnchor } from './LaptopAnchor';
+import { Overlay } from './Overlay';
+import { useSwipeDeck } from './useSwipeDeck';
+import { useWorkEnv } from './useWorkEnv';
+
+const WORK = sectionIndex('work');
+/** The laptop plays alone first; the cards come in this long after the section becomes active. */
+const REVEAL_DELAY_MS = 2200;
+/** Set once the cards have appeared in this visit: later returns show them immediately. */
+let revealed = false;
 
 /**
- * Portrait composition: the open laptop holds the top of the screen (dimmed, behind), the deck
- * fills the rest as a cascade of cards whose headers sit at the bottom edge. Tapping a header
- * lifts that card to the top of the stack; the others slide down.
+ * Portrait composition: title, the laptop area on top and a horizontal fan of cards below it. Swipe
+ * (or tap a peeking card) to change card; tapping the open card's title opens a vertical picker.
  */
 export function Stack({
   projects,
@@ -21,47 +34,127 @@ export function Stack({
   active: string;
   onSelect: (slug: string) => void;
 }) {
-  const order = projects.some((p) => p.slug === active)
-    ? [active, ...projects.filter((p) => p.slug !== active).map((p) => p.slug)]
-    : projects.map((p) => p.slug);
+  const { labels, rtl } = useWorkEnv();
+  const section = useSection();
+  const here = section.index === WORK;
+  const fanRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(revealed);
+  const [picker, setPicker] = useState(false);
+  const [more, setMore] = useState(false);
+
+  useEffect(() => {
+    if (!here || shown) return;
+    if (revealed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(true);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      revealed = true;
+      setShown(true);
+    }, REVEAL_DELAY_MS);
+    return () => window.clearTimeout(id);
+  }, [here, shown]);
+
+  const n = projects.length;
+  const a = Math.max(0, projects.findIndex((p) => p.slug === active));
+  const half = Math.floor(n / 2);
+  const step = (dir: 1 | -1) => onSelect(projects[(a + dir + n) % n].slug);
+  useSwipeDeck(fanRef, rtl, step);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    step((e.key === 'ArrowRight') === rtl ? -1 : 1);
+  };
+
+  const current = projects[a];
+
   return (
     <div className={s.portrait}>
-      <div className={s.band} data-particle-anchor="work-laptop" aria-hidden />
-      <h2 className={`${s.title} heading`} data-reveal>
+      <h2 className="section-title" data-reveal>
         {title}
       </h2>
-      <div className={s.stack} data-reveal data-scroll-region style={{ '--n': projects.length, '--reveal-i': 1 } as CSSProperties}>
-        {projects.map((p) => {
-          const slot = Math.max(0, order.indexOf(p.slug));
-          const isActive = p.slug === active;
-          return (
-            <article
-              key={p.slug}
-              id={`work-card-${p.slug}`}
-              className={s.card}
-              data-status={p.status}
-              data-active={isActive}
-              style={{ '--slot': slot, zIndex: projects.length - slot } as CSSProperties}
-            >
-              {isActive && (
-                <div className={s.cardOpen}>
-                  <CardBody project={p} />
-                </div>
-              )}
-              <button
-                type="button"
-                className={s.cardHeader}
-                aria-expanded={isActive}
-                aria-controls={`work-card-${p.slug}`}
-                onClick={() => onSelect(p.slug)}
+      <LaptopAnchor className={s.band} />
+      <div className={s.deckArea} data-shown={shown}>
+        <div
+          ref={fanRef}
+          className={s.fan}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label={title}
+          style={{ '--dir': rtl ? -1 : 1 } as CSSProperties}
+          onKeyDown={onKeyDown}
+        >
+          {projects.map((p, i) => {
+            const d = ((i - a + n + half) % n) - half;
+            const ad = Math.min(Math.abs(d), 2);
+            return (
+              <div
+                key={p.slug}
+                className={s.mslot}
+                data-far={ad >= 2 || undefined}
+                style={{ '--d': Math.max(-2, Math.min(2, d)), '--ad': ad, zIndex: 10 - ad } as CSSProperties}
               >
-                <span className={s.rowTitle}>{p.title}</span>
-                <span className={s.rowPeriod}>{p.period}</span>
-              </button>
-            </article>
-          );
-        })}
+                {d === 0 ? (
+                  <article id={`work-card-${p.slug}`} className={s.mopen}>
+                    <Face status={p.status}>
+                      <CardBody
+                        project={p}
+                        typeLabel={labels[p.type]}
+                        moreLabel={labels.readMore}
+                        clamp
+                        onMore={() => setMore(true)}
+                        onCard={onSelect}
+                        onTitle={() => setPicker(true)}
+                      />
+                    </Face>
+                  </article>
+                ) : (
+                  <Face status={p.status} shine={false} className={s.peekFace}>
+                    <button type="button" className={s.peek} onClick={() => onSelect(p.slug)} aria-label={p.title}>
+                      <TypeBadge type={p.type} label={labels[p.type]} />
+                      <span className={s.dTitle}>{p.title}</span>
+                    </button>
+                  </Face>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
+      {picker && (
+        <Overlay label={labels.pick} variant="picker" onClose={() => setPicker(false)}>
+          <ul className={s.pickList} data-scroll-region>
+            {projects.map((p, i) => (
+              <li key={p.slug}>
+                <button
+                  type="button"
+                  className={s.pcard}
+                  data-status={p.status}
+                  data-active={p.slug === active || undefined}
+                  style={{ '--rot': `${jitter(i).rot}deg` } as CSSProperties}
+                  onClick={() => {
+                    setPicker(false);
+                    onSelect(p.slug);
+                  }}
+                >
+                  <span className={s.dTitle}>{p.title}</span>
+                  <TypeBadge type={p.type} label={labels[p.type]} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Overlay>
+      )}
+      {more && (
+        <CardModal
+          project={current}
+          typeLabel={labels[current.type]}
+          closeLabel={labels.close}
+          onClose={() => setMore(false)}
+          onCard={onSelect}
+        />
+      )}
     </div>
   );
 }

@@ -343,16 +343,19 @@ html:has(.stage[data-static='true']) {
   border-radius: var(--radius-m);
 }
 
-.eyebrow {
+/* Section name label: accent colour, top inline-start of every section (placement is per section). */
+.section-title {
   font-size: var(--fs--1);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--c-crest);
 }
 
-:lang(fa) .eyebrow {
+:lang(fa) .section-title {
   letter-spacing: 0;
+  font-size: var(--fs-0);
 }
 
 .heading {

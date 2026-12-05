@@ -31,7 +31,9 @@ lib/
     types.ts                Formation API (read this first)
     atlas.ts                glyph atlas (JetBrains Mono, canvas-generated after font load)
     material.ts             digit ShaderMaterial (atlas lookup, per-particle colour/alpha/size/glyph)
-    funnel.ts               the funnel transition between any two formations
+    funnel.ts               the funnel transition (downward), artBounds/cdfRank helpers, SectionTransition
+    stream.ts               river-stream transition (upward)
+    ripple.ts               splash + ring-wave transition into the closing ocean (contact)
     state.ts                setFormationState / getFormationState (DOM → formation channel)
     palette.ts  util.ts     colours (mirror of CSS tokens), buffers, PRNG, easing
     formations/
@@ -65,9 +67,9 @@ during a transition). The URL hash is replaced (`#about`, …; landing has none)
 Sections use `data-state` (`components/sections/Section.tsx`): `leaving` fades out early, `entering` fades in at
 ~70 % of `--dur-section` (= `SECTION_TRANSITION_MS`, 2600 ms), children with `data-reveal` stagger in by `--reveal-i`.
 
-Input (`lib/sections/input.ts`): one wheel *gesture* (events without a 160 ms pause, incl. trackpad inertia) moves at
+Input (`lib/sections/input.ts`): one wheel *gesture* (events without a 160 ms pause, incl. trackpad inertia) must accumulate ≥ 120 px (line/page deltas scaled; the sum is forgotten after 450 ms idle) and then moves at
 most one section. Elements with `data-scroll-region` scroll natively first; a gesture that scrolled one never advances
-the section. Touch swipes ≥ 56 px advance; inside `data-gesture-owner` (the landing ocean) only quick flicks
+the section. Touch swipes ≥ max(90 px, 12 % of the viewport height) advance; inside `data-gesture-owner` (the landing ocean) only quick flicks
 (< 320 ms) do, so drags stay jet-ski wakes. Keys: ↓/PageDown/Space, ↑/PageUp/Shift+Space, Home, End.
 `<a href="#work">` anywhere navigates through the controller.
 
@@ -147,10 +149,22 @@ for your section; keep the file per section.
 | skills | `skills-icon` | `formations/skills.ts` (ring) | per-skill icons driven by `frame.state.selected`; the die is a DOM/3D concern of the Skills section |
 | contact | `contact-content` (quiet zone) | `OceanFormation` calm variant (final) | — |
 
-## Funnel transition (`funnel.ts`)
+## Section transitions
+
+`engine.transitionTo` picks one by direction: going up → `StreamTransition`; going down into the last section
+(contact) → `RippleTransition`; any other downward move → `FunnelTransition`.
+
+**Stream** (`stream.ts`): particles leave the current art (nearest the source first), join one river of digits (cubic
+Bézier from the bottom of the screen to the destination art's centre, travelling meander, lane spread) and fan out
+from its mouth to their targets.
+
+**Ripple** (`ripple.ts`): the art collapses into a drop at its centre (0–0.3 D), a ring front expands from it
+(0.3–0.8 D) carrying each particle until it reaches its target, where it bobs in a damped oscillation.
+
+### Funnel (`funnel.ts`)
 
 Phases as fractions of the duration D: gather (stagger ≤ 0.11 D by distance, 0.30 D long) into a 3D vortex funnel
-centred near the top-middle; orbit down while it drains (0.24–0.66 D), angular speed rising towards the neck; exit
+centred over the destination art (`artBounds`: alpha-weighted centre; the neck sits just above the art's top); orbit down while it drains (0.24–0.66 D), angular speed rising towards the neck; exit
 clustered into drops (24 desktop / 16 mobile) that fall from the neck (0.07 D); burst out and fly along curved paths
 to the targets (0.25 D). Exit order = empirical CDF of target y → bottom-up assembly. Funnel tint runs mallard → pearl
 → crest at the neck; drops are crest gold.

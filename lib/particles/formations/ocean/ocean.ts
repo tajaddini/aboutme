@@ -491,7 +491,7 @@ export class OceanFormation implements Formation {
       },
       cancel: () => {
         this.drag = null;
-        this.field.dragEnd();
+        this.field.dragCancel();
       },
     };
   }

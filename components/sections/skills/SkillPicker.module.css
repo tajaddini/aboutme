@@ -1,0 +1,98 @@
+/* Phone skill picker: centred sheet over a blurred backdrop. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: rgb(5 8 7 / 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade var(--dur-3) var(--ease-out);
+}
+
+.sheet {
+  width: min(100%, 24rem);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius-l);
+  background: var(--c-bg-raised);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+  animation: pop var(--dur-3) var(--ease-out);
+}
+
+.heading {
+  padding-inline: var(--sp-2);
+}
+
+.list {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 0.8rem var(--sp-3);
+  border-radius: var(--radius-m);
+  color: var(--c-text);
+  font-size: var(--fs-1);
+  font-weight: 620;
+  line-height: 1.25;
+  text-align: start;
+  transition: background var(--dur-2) var(--ease-out);
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--c-bg-raised-2);
+}
+
+.option:active {
+  background: var(--c-mallard-800);
+}
+
+.option[data-current='true'] {
+  color: var(--c-crest);
+}
+
+.mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-crest);
+  transform: scale(0);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.option[data-current='true'] .mark {
+  transform: scale(1);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .sheet {
+    animation: none;
+  }
+}

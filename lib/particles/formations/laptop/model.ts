@@ -22,9 +22,9 @@ export const LID_OPEN = (110 * Math.PI) / 180;
 export const VIEW = { pitch: 0.42, yaw: 0.3, closedPitch: 0.03 } as const;
 
 /** Screen inset inside the lid outline (lid frame). */
-const SCREEN = { x0: -0.47, x1: 0.47, d0: 0.062, d1: 0.556 } as const;
+export const SCREEN = { x0: -0.47, x1: 0.47, d0: 0.062, d1: 0.556 } as const;
 /** Mock source shown on the screen: [indent, length] per row, in screen u. */
-const CODE: readonly (readonly [number, number])[] = [
+export const CODE: readonly (readonly [number, number])[] = [
   [0.0, 0.34],
   [0.07, 0.52],
   [0.07, 0.4],

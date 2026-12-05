@@ -42,13 +42,16 @@ export function About({ about }: { about: AboutContent }) {
   let r = 0;
   return (
     <div className={`section__inner ${s.root}`}>
+      <h2 className={`section-title ${s.title}`} data-reveal style={reveal(0)}>
+        {about.title}
+      </h2>
       <div ref={portraitRef} className={s.portrait} data-particle-anchor="about-portrait" aria-hidden />
       <div ref={scrollRef} className={s.scroll} data-scroll-region>
         <div className={s.content}>
           <header className={s.lede}>
-            <h2 className={`heading ${s.heading}`} data-reveal style={reveal(r++)}>
+            <p className={`heading ${s.heading}`} data-reveal style={reveal(r++)}>
               {about.heading}
-            </h2>
+            </p>
           </header>
           <div className={s.intro}>
             <div

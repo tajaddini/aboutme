@@ -193,7 +193,7 @@
   height: 0.95em;
 }
 
-/* Mobile nav: progress dots + menu button + sheet. */
+/* Mobile nav: vertical progress + language/menu pill + sheet. */
 .menuButton,
 .progress,
 .sheet,
@@ -201,20 +201,42 @@
   display: none;
 }
 
-@media (max-width: 760px) {
+/* Desktop: the wrapper is transparent; the language link is a pill of its own. */
+.pill {
+  display: contents;
+}
+
+@media (max-width: 720px) {
   .sections,
   .nav > .cv {
     display: none;
   }
 
+  /* Thin vertical tracker in the gutter at the inline end: top-right in EN, top-left in FA. */
   .progress {
+    position: fixed;
+    top: calc(var(--header-h) + var(--sp-2));
+    inset-inline-end: calc(var(--gutter) / 2 - 3px);
     display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 6px;
-    margin-inline-end: auto;
     transition: opacity 600ms var(--ease-out) calc(var(--dur-section) * 0.45);
   }
 
-  .header[data-landing='true'] .progress {
+  .progress::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 1px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--c-mallard-800);
+  }
+
+  .header[data-landing='true'] .progress,
+  .header[data-sheet-open='true'] .progress {
     opacity: 0;
     transition: opacity 320ms var(--ease-in);
   }
@@ -226,26 +248,62 @@
     background: var(--c-mallard-700);
     transition:
       background var(--dur-2),
-      width var(--dur-3) var(--ease-out);
+      height var(--dur-3) var(--ease-out);
   }
 
   .dot[data-on='true'] {
-    width: 18px;
+    height: 18px;
     border-radius: 3px;
     background: var(--c-crest);
   }
 
+  /* One compact pill: language | menu. */
+  .header[data-landing] .pill {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: 999px;
+    background: var(--c-mallard-800);
+    overflow: hidden;
+  }
+
+  .pill .lang {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.7rem;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--fs--2);
+  }
+
+  .pill .lang:hover {
+    background: var(--c-mallard-700);
+  }
+
+  .pill .lang:active {
+    background: var(--c-mallard-900);
+    transform: none;
+  }
+
   .menuButton {
+    position: relative;
     display: inline-grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--c-mallard-800);
+    width: 2.5rem;
+    min-height: 2.25rem;
+    background: transparent;
     color: var(--c-pearl-light);
     transition:
       background var(--dur-2),
       transform var(--dur-1) var(--ease-out);
+  }
+
+  .menuButton::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.5rem;
+    inset-inline-start: 0;
+    width: 1px;
+    background: rgb(140 203 184 / 0.25);
   }
 
   .menuButton:hover,
@@ -255,7 +313,7 @@
   }
 
   .menuButton:active {
-    transform: scale(0.93);
+    background: var(--c-mallard-900);
   }
 
   /* Three bars that fold into a cross. */

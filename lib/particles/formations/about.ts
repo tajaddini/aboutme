@@ -15,6 +15,8 @@ const MIN_PITCH_MOBILE = 3.4;
 const SILHOUETTE_KEEP = 0.2;
 /** Fraction of the anchor the portrait fills (keeps a margin so the art never kisses its box edge). */
 const DRAW = 0.96;
+/** Share of lit ink digits drawn large (2.2–3× size) so the numbers are legible as numbers. */
+const HERO_SHARE = 0.035;
 const SHEEN_PERIOD = 9; // s between pearlescent sweeps
 const BREATH_PERIOD = 7; // s
 
@@ -112,6 +114,11 @@ export function createAboutFormation(): Formation {
       baseColor[k * 3 + 2] = c[2];
       baseAlpha[k] = s < 0 ? 0 : isInk ? 0.38 + 0.62 * t ** 0.85 : 0.16;
       baseSize[k] = pitch * (isInk ? 1.12 + 0.8 * t : 1.05);
+      // A sprinkle of large digits on lit skin, so the portrait visibly reads as numbers.
+      if (isInk && t > 0.35 && ctx.random() < HERO_SHARE) {
+        baseSize[k] *= 2.2 + ctx.random() * 0.8;
+        baseAlpha[k] = Math.max(baseAlpha[k], 0.8);
+      }
       out.glyph[k] = isInk ? glyphFor(t, (ctx.random() - 0.5) * 2.2) : Math.floor(ctx.random() * 10);
     }
     out.color.set(baseColor);

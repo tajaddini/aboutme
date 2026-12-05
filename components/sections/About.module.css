@@ -10,9 +10,23 @@
 
 .portrait {
   position: absolute;
-  inset: 0 0 auto;
-  height: var(--hero-h);
+  inset: 1.5rem 0 auto;
+  height: calc(var(--hero-h) - 1.5rem);
   pointer-events: none;
+}
+
+/* Section title: top inline-start corner of the section, above the scrolling text. */
+.title {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+:global(.section:not([data-state])) .title {
+  position: static;
+  margin-bottom: var(--sp-3);
 }
 
 .scroll {

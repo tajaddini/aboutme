@@ -6,6 +6,7 @@ import { sectionController } from '@/lib/sections/controller';
 import { bindSectionInput } from '@/lib/sections/input';
 import { sectionFromHash } from '@/lib/sections/sections';
 import { Header } from './Header';
+import { LoadingScreen } from './LoadingScreen';
 import { ParticleStage } from './ParticleStage';
 import { About } from './sections/About';
 import { Contact } from './sections/Contact';
@@ -51,6 +52,7 @@ export function Site({ content }: { content: PageContent }) {
 
   return (
     <>
+      <LoadingScreen />
       {reducedMotion !== null && <ParticleStage dir={content.dir} reducedMotion={reducedMotion} />}
       <Header content={content} selection={selection.toString()} />
       <main>

@@ -43,13 +43,13 @@
   padding: var(--sp-2) 6px;
 }
 
-.head {
-  display: grid;
-  gap: var(--sp-2);
-}
-
+/* Section title: top inline-start corner of the section. */
 .title {
-  font-size: var(--fs-3);
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .selector {
@@ -169,10 +169,6 @@
     gap: var(--sp-3);
   }
 
-  .title {
-    font-size: var(--fs-2);
-  }
-
   .selector {
     gap: 0.4rem;
   }
@@ -204,10 +200,6 @@
     gap: var(--sp-2);
   }
 
-  .title {
-    font-size: var(--fs-2);
-  }
-
   .selector {
     gap: 0.35rem;
   }
@@ -223,5 +215,84 @@
 
   .items {
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  }
+}
+
+/* Phones in portrait: shrunken icon, the die up top at the inline start acts as the skill title (tap opens the
+   picker; there is no tablist), and everything fits the screen without scrolling. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(8.5rem, 26svh, 14rem) minmax(0, 1fr);
+    grid-template-areas:
+      'icon'
+      'panel';
+    row-gap: var(--sp-2);
+  }
+
+  .dieSlot {
+    --die-size: clamp(4.75rem, 13svh, 5.75rem);
+    position: absolute;
+    grid-area: auto;
+    top: 1.5rem;
+    inset-inline-start: 0;
+    z-index: 2;
+  }
+
+  .panel {
+    align-self: stretch;
+    align-content: start;
+    gap: var(--sp-2);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: start;
+    padding: 0.15rem 0;
+    font-size: var(--fs-2);
+    font-weight: 760;
+    line-height: 1.15;
+    color: var(--c-text);
+    text-align: start;
+  }
+
+  .chevron {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    color: var(--c-crest);
+  }
+
+  .body {
+    gap: var(--sp-2);
+  }
+
+  .summary {
+    font-size: var(--fs-0);
+    line-height: 1.3;
+  }
+
+  .body .prose {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    font-size: var(--fs--2);
+    line-height: 1.45;
+  }
+
+  .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.1rem var(--sp-3);
+    margin-top: var(--sp-1);
+  }
+
+  .items li {
+    font-size: var(--fs--2);
+    line-height: 1.35;
   }
 }
