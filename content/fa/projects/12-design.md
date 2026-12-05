@@ -1,5 +1,6 @@
 ---
 title: "طراحی و ارتباطات بصری"
+type: work
 status: past
 period: "پاره‌وقت"
 role: "طراح"

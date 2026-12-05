@@ -15,17 +15,15 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export function pageMetadata(lang: Lang, route = '', title?: string, description?: string): Metadata {
+export function pageMetadata(lang: Lang, route = '', title?: string): Metadata {
   const { site } = loadContent(lang);
   const url = (locale: Lang) => `https://tajaddini.github.io${withBase(`${locale === 'fa' ? '/fa' : ''}/${route}`)}`;
   const canonical = url(lang);
   const pageTitle = title ?? site.meta_title;
-  const pageDescription = description ?? site.meta_description;
   return {
     title: pageTitle,
-    description: pageDescription,
     alternates: { canonical, languages: { en: url('en'), fa: url('fa') } },
-    openGraph: { title: pageTitle, description: pageDescription, url: canonical, type: 'website', locale: lang === 'fa' ? 'fa_IR' : 'en_US' },
+    openGraph: { title: pageTitle, url: canonical, type: 'website', locale: lang === 'fa' ? 'fa_IR' : 'en_US' },
   };
 }
 

@@ -26,8 +26,8 @@ Checks: `npm run typecheck`, `npm run check:contrast` (WCAG AA of every colour p
 ## Edit content
 
 All text lives in `content/en/` and `content/fa/` (markdown + frontmatter, validated at build). See
-[content/README.md](content/README.md). The CV download button links to the first PDF in `public/cv/` and disappears
-when there is none.
+[content/README.md](content/README.md). The CV download button (Persian site only) links to the PDF in `public/cv/` (preferring `*-fa.pdf`) and
+disappears when there is none.
 
 ## Deploy
 

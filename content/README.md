@@ -35,11 +35,11 @@ Body text in **Markdown**.
 
 ## Sections
 
-**site.md**: `lang` (`en`/`fa`), `name`, `surname` (landing wordmark and logo), `tagline`, `meta_title`, `meta_description`, `nav` (`about`, `work`, `skills`, `contact`), `language_switch` (label for the *other* language), `cv_label`. Body unused.
+**site.md**: `lang` (`en`/`fa`), `name`, `surname` (landing wordmark and logo), `tagline`, `meta_title`, `nav` (`about`, `work`, `skills`, `contact`), `language_switch` (label for the *other* language), `cv_label`. Body unused.
 
-**about.md**: `title`, `eyebrow` (short kicker), `heading` (one line), `labels` (required sub-headings: `education`, `interests`), `highlights` (3–5 chips), `education` (list of `degree`, `school`, `years`), `interests`. Body: 2–3 intro paragraphs, then optional `## Volunteer & teaching` and `## Certificates` bullet lists (Persian headings in `fa/`).
+**about.md**: `title`, `heading` (one line), `labels` (required sub-headings: `education`, `interests`), `highlights` (3–5 chips), `education` (list of `degree`, `school`, `years`), `interests`. Body: 2–3 intro paragraphs, then optional `## Volunteer & teaching` and `## Certificates` bullet lists (Persian headings in `fa/`).
 
-**projects/NN-slug.md**: `title`, `status` (`current` or `past`; controls the card colour), `period`, `role`, optional `org`, `tags` (2–4). Body: 2–4 sentences, may include a short bullet list. `NN` sets the order in the stack; to add a card, create `13-new-slug.md` in both languages. To reorder, rename the number prefixes in both languages.
+**projects/NN-slug.md**: `title`, `type` (`work` or `project`), `status` (`current` or `past`; controls the card colour), `period`, `role`, optional `org`, `tags` (2–8). Body: 2–4 sentences, may include a short bullet list. Link a related card with `[text](./NN-slug.md)`; clicking it selects that card. `NN` sets the order in the stack; to add a card, create `13-new-slug.md` in both languages. To reorder, rename the number prefixes in both languages.
 
 **skills/NN-slug.md**: exactly six files with fixed ids, in this order: `01-data` (`data`), `02-development` (`development`), `03-consulting` (`consulting`), `04-office` (`office`), `05-english` (`english`), `06-design` (`design`). Fields: `id` (never change), `title` (shown on the die face, keep it short), `summary` (one line), `items` (4–8). Body: optional short paragraph.
 

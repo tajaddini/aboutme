@@ -66,9 +66,16 @@ export function loadContent(lang: Lang): PageContent {
   const aboutDoc = readDoc(join(dir, 'about.md'), aboutSchema);
   const { intro, sections } = splitSections(aboutDoc.body);
 
-  const projects = assertMirrored('projects').map((file) => {
+  const projectFiles = assertMirrored('projects');
+  const slugOf = (file: string) => file.replace(/^\d{2}-|\.md$/g, '');
+  const projects = projectFiles.map((file) => {
     const doc = readDoc(join(dir, 'projects', file), projectSchema);
-    return { ...doc.data, slug: file.replace(/^\d{2}-|\.md$/g, ''), html: renderMarkdown(doc.body) };
+    // Links to sibling cards (`[text](./NN-slug.md)`) select that card in the Work section.
+    const html = renderMarkdown(doc.body).replace(/href="\.\/(\d{2}-[\w-]+\.md)"/g, (_, target: string) => {
+      if (!projectFiles.includes(target)) throw new Error(`content/${lang}/projects/${file}: broken card link ${target}`);
+      return `href="#work" data-card="${slugOf(target)}"`;
+    });
+    return { ...doc.data, slug: slugOf(file), html };
   });
 
   const skillFiles = assertMirrored('skills');
@@ -93,7 +100,7 @@ export function loadContent(lang: Lang): PageContent {
     projects,
     skills,
     contact: { ...contactDoc.data, html: renderMarkdown(contactDoc.body) },
-    cvHref: findCv(lang),
+    cvHref: lang === 'fa' ? findCv(lang) : null, // the CV download is offered on the Persian site only
     alternateHref: withBase(lang === 'en' ? '/fa/' : '/'),
   };
   cache.set(lang, content);

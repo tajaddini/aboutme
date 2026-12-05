@@ -46,9 +46,6 @@ export function About({ about }: { about: AboutContent }) {
       <div ref={scrollRef} className={s.scroll} data-scroll-region>
         <div className={s.content}>
           <header className={s.lede}>
-            <p className="eyebrow" data-reveal style={reveal(r++)}>
-              {about.eyebrow}
-            </p>
             <h2 className={`heading ${s.heading}`} data-reveal style={reveal(r++)}>
               {about.heading}
             </h2>

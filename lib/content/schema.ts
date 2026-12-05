@@ -13,7 +13,6 @@ export const siteSchema = z.object({
   surname: text,
   tagline: text,
   meta_title: text,
-  meta_description: text,
   nav: z.object({ about: text, work: text, skills: text, contact: text }),
   language_switch: text,
   cv_label: text,
@@ -21,7 +20,6 @@ export const siteSchema = z.object({
 
 export const aboutSchema = z.object({
   title: text,
-  eyebrow: text,
   heading: text,
   highlights: z.array(text).min(3).max(5),
   education: z.array(z.object({ degree: text, school: text, years: text })).min(1),
@@ -32,11 +30,13 @@ export const aboutSchema = z.object({
 
 export const projectSchema = z.object({
   title: text,
+  /** `work` = a position or engagement; `project` = something built or delivered. */
+  type: z.enum(['work', 'project']),
   status: z.enum(['current', 'past']),
   period: text,
   role: text,
   org: text.optional(),
-  tags: z.array(text).min(2).max(4),
+  tags: z.array(text).min(2).max(8),
 });
 
 export const SKILL_IDS = ['data', 'development', 'consulting', 'office', 'english', 'design'] as const;

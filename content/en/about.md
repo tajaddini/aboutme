@@ -1,6 +1,5 @@
 ---
 title: About
-eyebrow: "IT engineer · Finance MBA"
 heading: "Think in business. Solve with code."
 labels:
   education: "Education"

@@ -3,7 +3,7 @@ id: data
 title: "Data Analysis"
 summary: "From raw, scattered data to ML models and dashboards people can act on."
 items:
-  - "Python
+  - "Python"
   - "Data preparation & visualisation"
   - "Statistical analysis"
   - "Machine-learning models"
