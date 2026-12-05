@@ -6,8 +6,7 @@ import { touchAxis } from '@/lib/sections/input';
 const SWIPE_MIN_PX = 40;
 
 /**
- * Horizontal swipes on `ref` step the deck (forward = towards the inline end). The gesture is only
- * claimed (and hidden from section navigation) once the horizontal axis wins; vertical swipes pass through.
+ * Swipes on the cards step the deck; horizontal forward is towards the inline end.
  * Writes `--drag` (px) while dragging.
  */
 export function useSwipeDeck(ref: RefObject<HTMLElement | null>, rtl: boolean, onStep: (dir: 1 | -1) => void) {
@@ -32,22 +31,24 @@ export function useSwipeDeck(ref: RefObject<HTMLElement | null>, rtl: boolean, o
       const t = e.touches[0];
       const dx = t.clientX - start.x;
       start.axis ??= touchAxis(dx, t.clientY - start.y);
-      if (start.axis !== 'x') return;
+      if (!start.axis) return;
       e.stopPropagation();
       if (e.cancelable) e.preventDefault();
       el.toggleAttribute('data-dragging', true);
-      el.style.setProperty('--drag', `${dx}px`);
+      if (start.axis === 'x') el.style.setProperty('--drag', `${dx}px`);
     };
     const onEnd = (e: TouchEvent) => {
-      if (start?.axis !== 'x') {
+      if (!start?.axis) {
         reset();
         return;
       }
       e.stopPropagation();
       const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      const axis = start.axis;
       reset();
-      if (Math.abs(dx) < SWIPE_MIN_PX) return;
-      const forward = latest.current.rtl ? dx > 0 : dx < 0;
+      if (Math.abs(axis === 'x' ? dx : dy) < SWIPE_MIN_PX) return;
+      const forward = axis === 'y' ? dy < 0 : latest.current.rtl ? dx > 0 : dx < 0;
       latest.current.onStep(forward ? 1 : -1);
     };
     el.addEventListener('touchstart', onStart, { passive: true });

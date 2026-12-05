@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import type { ContactContent } from '@/lib/content/types';
 import styles from './Contact.module.css';
 
@@ -6,6 +9,7 @@ import styles from './Contact.module.css';
  * is the particles' quiet zone (`contact-content`).
  */
 export function Contact({ contact }: { contact: ContactContent }) {
+  const [taps, setTaps] = useState(0);
   return (
     <div className={styles.root}>
       <div className={styles.scrim} aria-hidden="true" />
@@ -40,7 +44,8 @@ export function Contact({ contact }: { contact: ContactContent }) {
         </div>
       </div>
       <p className={styles.footer} data-reveal>
-        {contact.footer}
+        <button type="button" onClick={() => setTaps((n) => n + 1)}>{contact.footer}</button>
+        {taps >= 5 && <span className={styles.surprise} aria-label="✦"> ✦</span>}
       </p>
     </div>
   );

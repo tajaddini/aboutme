@@ -45,6 +45,11 @@
   background: linear-gradient(to bottom, transparent calc(var(--hero-h) - 3rem), rgb(11 15 14 / 0.9) calc(var(--hero-h) + 2rem));
 }
 
+@media (orientation: portrait) {
+  .scroll, .content { pointer-events: none; }
+  .content > * { pointer-events: auto; }
+}
+
 :global(.section:not([data-state])) .scroll {
   position: static;
   padding: 0;

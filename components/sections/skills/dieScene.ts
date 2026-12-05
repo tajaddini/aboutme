@@ -120,9 +120,9 @@ function faceCanvas(title: string, rtl: boolean): HTMLCanvasElement {
   const s = canvas.width;
 
   const base = ctx.createLinearGradient(0, 0, s, s);
-  base.addColorStop(0, '#1b4d41');
-  base.addColorStop(0.55, '#123a32');
-  base.addColorStop(1, '#0d2822');
+  base.addColorStop(0, '#b9e3e0');
+  base.addColorStop(0.55, '#78aaa8');
+  base.addColorStop(1, '#426f70');
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, s, s);
 
@@ -138,15 +138,10 @@ function faceCanvas(title: string, rtl: boolean): HTMLCanvasElement {
   ctx.direction = rtl ? 'rtl' : 'ltr';
   const { lines, size } = fitTitle(ctx, title, s * 0.84, s * 0.6);
   const lineHeight = size * LINE_HEIGHT;
-  const blockTop = s * 0.53 - (lines.length * lineHeight) / 2;
-
-  ctx.fillStyle = 'rgba(217, 162, 78, 0.92)';
-  ctx.beginPath();
-  ctx.roundRect(s * 0.45, Math.max(s * 0.08, blockTop - s * 0.07), s * 0.1, 5, 2.5);
-  ctx.fill();
+  const blockTop = s * 0.5 - (lines.length * lineHeight) / 2;
 
   ctx.font = `400 ${size}px ${FONT}`;
-  ctx.fillStyle = '#f4f8f6';
+  ctx.fillStyle = '#102c2c';
   lines.forEach((line, i) => ctx.fillText(line, s * 0.5, blockTop + lineHeight * (i + 0.5)));
 
   return canvas;
@@ -228,7 +223,7 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
     materials[geometry.slot] = new MeshPhysicalMaterial({
       map: texture,
       metalness: 0.06,
-      roughness: 0.42,
+      roughness: 0.68,
       clearcoat: 1,
       clearcoatRoughness: 0.22,
       sheen: 0.7,
@@ -293,6 +288,7 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
         options.onSelect(face);
       }
       dirty = true;
+      host.removeAttribute('data-rolling');
       wake();
       return;
     }
@@ -303,6 +299,7 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
     if (axis.lengthSq() < 1e-9) axis.copy(AXIS_Y);
     else axis.normalize();
     tween = { q0: from, axis, total: angle + turns * TAU, elapsed: 0, duration, target: target.clone(), face };
+    host.setAttribute('data-rolling', '');
     wake();
   };
 
@@ -372,12 +369,14 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
     const active = step(dt);
     if (dirty || active) render();
     if (active) raf = requestAnimationFrame(tick);
+    else if (dragging === null) host.removeAttribute('data-rolling');
   };
 
   const onDown = (e: PointerEvent) => {
     if (e.button > 0 || dragging !== null) return;
     e.preventDefault();
     dragging = e.pointerId;
+    host.setAttribute('data-rolling', '');
     host.setPointerCapture(e.pointerId);
     tween = null;
     inertia = null;

@@ -107,12 +107,14 @@ export function DesktopDeck({
     onSelect(slug);
   };
 
-  useDeckWheel(deckRef, (dir) => {
+  const step = (dir: 1 | -1) => {
     const n = projects.length;
     if (n === 0) return;
     const i = projects.findIndex((p) => p.slug === active);
     select(projects[(i + dir + n) % n].slug);
-  });
+  };
+  useDeckWheel(deckRef, step);
+  useDeckWheel(hostRef, step);
 
   // Spring the picked card out of its slot; queue the previous card's fold-back.
   useLayoutEffect(() => {

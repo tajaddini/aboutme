@@ -195,6 +195,16 @@
   color: var(--c-muted);
 }
 
+.surprise {
+  display: inline-block;
+  color: var(--c-crest);
+  animation: star-in 1.2s var(--ease-out) both;
+}
+
+@keyframes star-in {
+  from { opacity: 0; transform: rotate(-90deg) scale(0); }
+}
+
 /* Tablet / phone portrait: one column, scrim covers the full width. */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .scrim {
@@ -303,6 +313,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .surprise { animation: none; }
   .link,
   .link::before,
   .arrow {

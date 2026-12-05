@@ -11,6 +11,7 @@ import { jitter } from './jitter';
 import { LaptopAnchor } from './LaptopAnchor';
 import { Overlay } from './Overlay';
 import { useSwipeDeck } from './useSwipeDeck';
+import { useDeckWheel } from './useDeckWheel';
 import { useWorkEnv } from './useWorkEnv';
 
 const WORK = sectionIndex('work');
@@ -61,6 +62,7 @@ export function Stack({
   const half = Math.floor(n / 2);
   const step = (dir: 1 | -1) => onSelect(projects[(a + dir + n) % n].slug);
   useSwipeDeck(fanRef, rtl, step);
+  useDeckWheel(fanRef, step);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

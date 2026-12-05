@@ -1,7 +1,7 @@
 import { PALETTE } from '../palette';
 import type { Formation, FrameContext, LayoutContext, ParticleBuffers } from '../types';
 import { clamp01, createRandom, easeInOutCubic } from '../util';
-import { FLAG_BLINK, FLAG_SHEEN, ICONS, ICON_IDS, type IconId } from './skills/icons';
+import { FLAG_BLINK, FLAG_SHEEN, FLAG_STROKE, ICONS, ICON_IDS, type IconId } from './skills/icons';
 import { rasterIcon, sampleIcon, type IconRaster, type IconSamples } from './skills/raster';
 import { centredRect } from './shape';
 
@@ -59,6 +59,7 @@ function cursorBlink(time: number): number {
  */
 export function createSkillsFormation(): Formation {
   let selected: IconId = ICON_IDS[0];
+  let skill: IconId = selected;
   let count = 0;
   let cx = 0;
   let cy = 0;
@@ -187,8 +188,21 @@ export function createSkillsFormation(): Formation {
         alpha[i] = fromAlpha[i] + (ta[i] - fromAlpha[i]) * e;
       }
       const p = phase[i];
-      out.position[c] = cx + (u[i] - 0.5) * side + (wobble ? Math.sin(time * 0.55 + p) * wobble : 0);
-      out.position[c + 1] = cy + (v[i] - 0.5) * side + (wobble ? Math.cos(time * 0.43 + p * 1.7) * wobble : 0);
+      let x = u[i] - 0.5;
+      let y = v[i] - 0.5;
+      if (!reduced && !morphing && selected === 'consulting') {
+        const angle = 0.1 * Math.sin(time * Math.PI / 4);
+        const ox = x;
+        x = x * Math.cos(angle) - y * Math.sin(angle) + 0.06 * Math.sin(time * Math.PI / 4);
+        y = ox * Math.sin(angle) + y * Math.cos(angle) + 0.035 * Math.cos(time * Math.PI / 4);
+      }
+      if (!reduced && !morphing && (selected === 'english' || selected === 'persian')) {
+        const pop = 1 + 0.07 * Math.sin(time * Math.PI / 3);
+        x *= pop;
+        y *= pop;
+      }
+      out.position[c] = cx + x * side + (wobble ? Math.sin(time * 0.55 + p) * wobble : 0);
+      out.position[c + 1] = cy + y * side + (wobble ? Math.cos(time * 0.43 + p * 1.7) * wobble : 0);
       out.position[c + 2] = 0;
       let r = rgb[c];
       let g = rgb[c + 1];
@@ -203,12 +217,17 @@ export function createSkillsFormation(): Formation {
         a *= 0.55 + 0.45 * sheen;
       }
       if (flag & FLAG_BLINK) a *= 0.14 + 0.86 * blink;
-      out.color[c] = r + (pr - r) * 0.2;
-      out.color[c + 1] = g + (pg - g) * 0.2;
-      out.color[c + 2] = b + (pb - b) * 0.2;
+      if (!reduced && !morphing && selected === 'data') {
+        const rain = 0.5 + 0.5 * Math.cos(2 * Math.PI * (v[i] * 2 + time / 5 + Math.floor(u[i] * 16) * 0.31));
+        a *= 0.3 + 0.7 * rain;
+        out.glyph[i] = (glyph[i] + Math.floor(time / 2.5 + v[i] * 2)) % 10;
+      } else out.glyph[i] = glyph[i];
+      if (!reduced && (flag & FLAG_STROKE)) a *= 0.25 + 0.75 * (0.5 + 0.5 * Math.cos(2 * Math.PI * (u[i] - time / 6)));
+      out.color[c] = r + (pr - r) * 0.4;
+      out.color[c + 1] = g + (pg - g) * 0.4;
+      out.color[c + 2] = b + (pb - b) * 0.4;
       out.alpha[i] = a;
       out.size[i] = size;
-      out.glyph[i] = glyph[i];
     }
   };
 
@@ -232,8 +251,10 @@ export function createSkillsFormation(): Formation {
     },
     update(frame: FrameContext, out: ParticleBuffers): boolean {
       const next = frame.state.selected;
-      if (typeof next === 'string' && next !== selected && ICON_ID_SET.has(next)) {
-        selected = next as IconId;
+      if (typeof next === 'string' && ICON_ID_SET.has(next)) skill = next as IconId;
+      const target = skill === 'english' && !frame.reducedMotion && Math.floor(frame.time / 6) % 2 === 1 ? 'persian' : skill;
+      if (target !== selected) {
+        selected = target;
         buildTarget(selected);
         if (frame.reducedMotion) jump();
         else beginMorph();

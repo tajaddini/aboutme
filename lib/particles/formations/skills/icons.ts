@@ -4,6 +4,7 @@ import type { RGB } from '../../util';
 /** Particle flags read by the skills formation each frame. */
 export const FLAG_BLINK = 1;
 export const FLAG_SHEEN = 2;
+export const FLAG_STROKE = 4;
 
 /**
  * One filled region of an icon. Icons are drawn on a 24 × 24 unit canvas (y down) with the path
@@ -21,7 +22,7 @@ export interface IconLayer {
   cut?: boolean;
 }
 
-export type IconId = 'data' | 'development' | 'consulting' | 'office' | 'english' | 'design';
+export type IconId = 'data' | 'development' | 'consulting' | 'office' | 'english' | 'persian' | 'design';
 
 const TEXT_FONT = '"Vazirmatn Variable", "Vazirmatn", system-ui, sans-serif';
 
@@ -302,23 +303,24 @@ const office: IconLayer[] = [
     to: PALETTE.copper,
     axis: [3, 15, 3, 21],
     alpha: 1,
+    flag: FLAG_STROKE,
   },
 ];
 
-const english: IconLayer[] = [
+function language(text: string): IconLayer[] { return [
   {
     draw: (ctx) => {
       ctx.font = `900 13.5px ${TEXT_FONT}`;
       ctx.direction = 'ltr';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'alphabetic';
-      const m = ctx.measureText('EN');
+      const m = ctx.measureText(text);
       const scale = Math.min(1, 21.5 / m.width);
       const h = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) * scale;
       ctx.save();
       ctx.translate(12, 12 + h / 2 - m.actualBoundingBoxDescent * scale);
       ctx.scale(scale, scale);
-      ctx.fillText('EN', 0, 0);
+      ctx.fillText(text, 0, 0);
       ctx.restore();
     },
     color: PALETTE.pearlLight,
@@ -326,7 +328,7 @@ const english: IconLayer[] = [
     axis: [12, 6, 12, 18],
     alpha: 1,
   },
-];
+]; }
 
 /** Brush drawn upright about (12, 12), then laid diagonally: handle up-right, bristles down-left. */
 function brushSpace(ctx: CanvasRenderingContext2D, draw: () => void): void {
@@ -351,6 +353,7 @@ const paintbrush: IconLayer[] = [
     to: PALETTE.crest,
     axis: [2, 21, 8, 18],
     alpha: 1,
+    flag: FLAG_STROKE,
   },
   {
     // Handle, tapering towards the end, with a hanging hole.
@@ -415,7 +418,8 @@ export const ICONS: Record<IconId, IconLayer[]> = {
   development: terminal,
   consulting: magnifier,
   office,
-  english,
+  english: language('En'),
+  persian: language('Fa'),
   design: paintbrush,
 };
 

@@ -36,6 +36,7 @@ export function createAboutFormation(): Formation {
   let warm = new Float32Array(0);
   let seed = 0x2545f491;
   let lastVeil = -1;
+  let flipCarry = 0;
 
   const rand = () => {
     seed ^= seed << 13;
@@ -167,10 +168,12 @@ export function createAboutFormation(): Formation {
         }
       }
       // A few digits change value each frame (~0.5 per digit per minute).
-      const flips = Math.round(visible * frame.dt * 0.008 * amp + rand() * 0.5);
+      flipCarry += visible * frame.dt * 0.008 * amp;
+      const flips = Math.floor(flipCarry);
+      flipCarry -= flips;
       for (let f = 0; f < flips; f++) {
         const k = Math.floor(rand() * visible);
-        out.glyph[k] = glyphFor(tone[k], (rand() - 0.5) * 2.2);
+        out.glyph[k] = (out.glyph[k] + 1 + Math.floor(rand() * 9)) % 10;
       }
       return true;
     },
