@@ -133,7 +133,7 @@ export class OceanFormation implements Formation {
       const x = -W / 2 + (b / (SHORE_BINS - 1)) * W;
       // Never below the anchor's bottom edge, even at full swash: the shore text stays clear.
       this.shoreBase[b] = this.shore
-        ? shoreY + this.swashMax + H * 0.05 + H * 0.022 * Math.sin(x * 0.0026 + 0.8) + H * 0.011 * Math.sin(x * 0.0067 - 1.9) + H * 0.004 * Math.sin(x * 0.019)
+        ? shoreY + this.swashMax + H * 0.028 + H * 0.022 * Math.sin(x * 0.0026 + 0.8) + H * 0.011 * Math.sin(x * 0.0067 - 1.9) + H * 0.004 * Math.sin(x * 0.019)
         : shoreY - H;
     }
 

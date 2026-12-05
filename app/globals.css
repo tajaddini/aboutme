@@ -358,6 +358,32 @@ html:has(.stage[data-static='true']) {
   font-size: var(--fs-0);
 }
 
+/* Desktop: the header nav already names the section, so the label is visually hidden (kept for screen readers).
+   Mobile: the nav is in the menu, so the label is shown larger, regular weight (tagline size). */
+@media (min-width: 721px) {
+  .section-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .section-title,
+  :lang(fa) .section-title {
+    font-size: var(--fs-1);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+
+  :lang(fa) .section-title {
+    letter-spacing: 0;
+  }
+}
+
 .heading {
   font-size: var(--fs-3);
   line-height: var(--lh-tight);

@@ -1,15 +1,15 @@
-/* Skills — particle icon (anchor), the category die and the detail panel.
-   Structures: icon over die beside the panel (landscape), three columns (wide and short landscape),
-   one column (portrait). Rows are sized so the anchor and the die never collide with the panel. */
+/* Skills — the category die, the particle icon (anchor) and the detail panel.
+   Structures: die over icon beside the panel (landscape), three columns (short landscape), die, icon and panel
+   stacked (portrait). All type uses the shared scale (--fs-*): body --fs-0, sub-headings --fs-1/--fs-2. */
 
 .root {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    'icon panel'
-    'die panel';
-  column-gap: clamp(1.75rem, 4.5vw, 5.5rem);
+    'die panel'
+    'icon panel';
+  column-gap: clamp(2rem, 5vw, 6rem);
   row-gap: var(--sp-3);
   align-items: center;
   min-height: 0;
@@ -24,20 +24,22 @@
 }
 
 .dieSlot {
-  --die-size: clamp(8.5rem, 25vh, 15rem);
+  --die-size: clamp(10rem, 36vh, 21rem);
   grid-area: die;
   justify-self: center;
-  align-self: center;
+  align-self: start;
   width: var(--die-size);
   height: var(--die-size);
+  margin-top: var(--sp-4);
 }
 
 .panel {
   grid-area: panel;
   align-self: center;
   display: grid;
-  gap: var(--sp-4);
+  gap: var(--sp-5);
   align-content: center;
+  max-width: 42rem;
   max-height: 100%;
   min-height: 0;
   padding: var(--sp-2) 6px;
@@ -59,7 +61,7 @@
 }
 
 .chip {
-  padding: 0.42rem 0.95rem;
+  padding: 0.45rem 1rem;
   border: 1px solid transparent;
   border-radius: 999px;
   background: var(--c-bg-raised-2);
@@ -92,94 +94,90 @@
 
 .body {
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   align-content: start;
 }
 
 .summary {
   color: var(--c-text);
   font-size: var(--fs-1);
-  font-weight: 560;
+  font-weight: 600;
   line-height: var(--lh-snug);
   text-wrap: balance;
 }
 
-.body .prose {
-  font-size: var(--fs--1);
-}
-
 .items {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: var(--sp-1) var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: var(--sp-2) var(--sp-5);
   margin-top: var(--sp-2);
 }
 
 .items li {
   position: relative;
-  padding-inline-start: 0.95em;
+  padding-inline-start: 1.05em;
   color: var(--c-muted);
-  font-size: var(--fs--1);
-  line-height: 1.5;
+  font-size: var(--fs-0);
+  line-height: 1.45;
 }
 
 .items li::before {
   content: '';
   position: absolute;
   inset-inline-start: 0;
-  top: 0.6em;
-  width: 0.34em;
-  height: 0.34em;
+  top: 0.62em;
+  width: 0.36em;
+  height: 0.36em;
   border-radius: 50%;
   background: var(--c-mallard-400);
 }
 
-/* Ultra-wide and large desktops: the die gets its own column between icon and text. */
-@media (min-width: 1400px) and (orientation: landscape) {
-  .root {
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.76fr) minmax(0, 1.14fr);
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: 'icon die panel';
-    column-gap: clamp(2rem, 3.4vw, 4.5rem);
-  }
-
-  .dieSlot {
-    --die-size: clamp(10.5rem, 30vh, 19rem);
+/* Large desktops: a bigger die, a roomier panel, a lede one step up. */
+@media (min-width: 1200px) and (orientation: landscape) {
+  .summary {
+    font-size: var(--fs-2);
+    line-height: var(--lh-snug);
   }
 }
 
-/* Phones and tablets in portrait: icon hero, compact die, then the panel (scrolls on its own). */
-@media (orientation: portrait) and (max-width: 899px) {
+@media (min-width: 1400px) and (orientation: landscape) {
   .root {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 0.92fr) auto minmax(0, 1.08fr);
-    grid-template-areas:
-      'icon'
-      'die'
-      'panel';
-    row-gap: var(--sp-2);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    column-gap: clamp(3rem, 6vw, 8rem);
   }
 
   .dieSlot {
-    --die-size: clamp(6.75rem, 19svh, 10rem);
+    --die-size: clamp(12rem, 40vh, 25rem);
+  }
+}
+
+/* Tablets in portrait: die, icon, then the panel (which scrolls on its own). */
+@media (orientation: portrait) and (max-width: 899px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(7rem, 1fr) auto;
+    grid-template-areas:
+      'die'
+      'icon'
+      'panel';
+    row-gap: var(--sp-3);
+  }
+
+  .dieSlot {
+    --die-size: clamp(9rem, 24dvh, 17rem);
+    align-self: center;
+    margin-top: 0;
   }
 
   .panel {
+    max-width: none;
+    max-height: 46dvh;
     align-content: start;
-    gap: var(--sp-3);
-  }
-
-  .selector {
-    gap: 0.4rem;
-  }
-
-  .chip {
-    padding: 0.3rem 0.7rem;
-    font-size: var(--fs--2);
+    gap: var(--sp-4);
   }
 
   .items {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
 
@@ -194,6 +192,8 @@
 
   .dieSlot {
     --die-size: min(100%, 10.5rem);
+    align-self: center;
+    margin-top: 0;
   }
 
   .panel {
@@ -205,65 +205,88 @@
   }
 
   .chip {
-    padding: 0.28rem 0.65rem;
-    font-size: var(--fs--2);
+    padding: 0.28rem 0.7rem;
   }
 
   .summary {
     font-size: var(--fs-0);
   }
 
+  .body {
+    gap: var(--sp-2);
+  }
+
   .items {
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: var(--sp-1) var(--sp-3);
+  }
+
+  .items li {
+    font-size: var(--fs--1);
   }
 }
 
-/* Phones in portrait: shrunken icon, the die up top at the inline start acts as the skill title (tap opens the
-   picker; there is no tablist), and everything fits the screen without scrolling. */
+/* Phones in portrait, top to bottom: section title, the die (tap opens the picker; there is no tablist), the
+   particle icon, then the skill name, lede and details. The visuals take whatever height the text leaves, so
+   nothing scrolls and nothing is left empty. */
 @media (max-width: 720px) and (orientation: portrait) {
   .root {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(8.5rem, 26svh, 14rem) minmax(0, 1fr);
+    grid-template-rows: auto minmax(7rem, 1.15fr) minmax(5.5rem, 0.85fr) auto;
     grid-template-areas:
+      'title'
+      'die'
       'icon'
       'panel';
-    row-gap: var(--sp-2);
+    row-gap: var(--sp-3);
+    align-items: stretch;
+  }
+
+  .title {
+    position: static;
+    grid-area: title;
   }
 
   .dieSlot {
-    --die-size: clamp(4.75rem, 13svh, 5.75rem);
-    position: absolute;
-    grid-area: auto;
-    top: 1.5rem;
-    inset-inline-start: 0;
-    z-index: 2;
+    grid-area: die;
+    justify-self: center;
+    align-self: center;
+    width: auto;
+    height: min(100%, 14rem);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin-top: 0;
   }
 
   .panel {
-    align-self: stretch;
+    align-self: end;
     align-content: start;
-    gap: var(--sp-2);
+    gap: var(--sp-3);
+    max-width: none;
+    max-height: 48dvh;
     padding: 0;
     overflow: hidden;
   }
 
   .pick {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.4rem;
-    justify-self: start;
-    padding: 0.15rem 0;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    width: 100%;
+    padding: 0 0 var(--sp-2);
+    border-bottom: 1px solid var(--c-hairline);
     font-size: var(--fs-2);
     font-weight: 760;
-    line-height: 1.15;
+    line-height: var(--lh-tight);
     color: var(--c-text);
     text-align: start;
   }
 
   .chevron {
     flex: none;
-    width: 0.8em;
-    height: 0.8em;
+    width: 0.75em;
+    height: 0.75em;
     color: var(--c-crest);
   }
 
@@ -273,7 +296,9 @@
 
   .summary {
     font-size: var(--fs-0);
-    line-height: 1.3;
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: pretty;
   }
 
   .body .prose {
@@ -281,18 +306,28 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
-    font-size: var(--fs--2);
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
   .items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.1rem var(--sp-3);
+    gap: var(--sp-1) var(--sp-4);
     margin-top: var(--sp-1);
   }
 
   .items li {
-    font-size: var(--fs--2);
+    font-size: var(--fs--1);
     line-height: 1.35;
+  }
+}
+
+/* Short phones: keep the visuals generous by trimming the prose. */
+@media (max-width: 720px) and (orientation: portrait) and (max-height: 700px) {
+  .panel {
+    gap: var(--sp-2);
+  }
+
+  .body .prose {
+    -webkit-line-clamp: 2;
   }
 }

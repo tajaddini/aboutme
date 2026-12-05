@@ -51,16 +51,7 @@ const AXIS_X = new Vector3(1, 0, 0);
 const AXIS_Y = new Vector3(0, 1, 0);
 const FONT = '"Vazirmatn Variable", "Vazirmatn", system-ui, sans-serif';
 const SKILL_ORDER: readonly SkillId[] = ['data', 'development', 'consulting', 'office', 'english', 'design'];
-
-/** Second language label for every face, so each side carries both scripts. */
-const OTHER_TITLE: Record<SkillId, Record<'en' | 'fa', string>> = {
-  data: { en: 'Data Analysis', fa: 'تحلیل داده' },
-  development: { en: 'Development', fa: 'توسعهٔ نرم‌افزار' },
-  consulting: { en: 'Consulting', fa: 'مشاوره' },
-  office: { en: 'Office & Productivity', fa: 'اداری و بهره‌وری' },
-  english: { en: 'English', fa: 'انگلیسی' },
-  design: { en: 'Design', fa: 'طراحی' },
-};
+const LINE_HEIGHT = 1.22;
 
 /**
  * Die faces in geometry-material order (px, nx, py, ny, pz, nz). `up` is the direction the face
@@ -90,14 +81,38 @@ function restQuaternion(normal: Vector3, up: Vector3): Quaternion {
   return new Quaternion().setFromRotationMatrix(basis);
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, max: number, weight: number, size: number): void {
-  ctx.font = `${weight} ${size}px ${FONT}`;
-  const width = ctx.measureText(text).width;
-  if (width > max) ctx.font = `${weight} ${Math.floor((size * max) / width)}px ${FONT}`;
+/** Greedy word wrap; a single word wider than `max` stays on its own (over-wide) line. */
+function wrapWords(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/\s+/)) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > max) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
-/** One die face: deep mallard gradient, pearl sheen, crest rule, title in both languages. */
-function faceCanvas(primary: string, secondary: string, primaryRtl: boolean): HTMLCanvasElement {
+/** Largest title size (px on the 512 face) whose wrapped lines fit `max` wide and `maxHeight` tall. */
+function fitTitle(ctx: CanvasRenderingContext2D, text: string, max: number, maxHeight: number): { lines: string[]; size: number } {
+  let lines: string[] = [text];
+  let size = 40;
+  for (let trial = 128; trial >= 40; trial -= 4) {
+    ctx.font = `760 ${trial}px ${FONT}`;
+    lines = wrapWords(ctx, text, max);
+    size = trial;
+    if (lines.length <= 3 && lines.length * trial * LINE_HEIGHT <= maxHeight && lines.every((l) => ctx.measureText(l).width <= max)) break;
+  }
+  return { lines, size };
+}
+
+/** One die face: deep mallard gradient, pearl sheen, crest rule, and the title in the page language only. */
+function faceCanvas(title: string, rtl: boolean): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -118,24 +133,21 @@ function faceCanvas(primary: string, secondary: string, primaryRtl: boolean): HT
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, s, s);
 
-  ctx.fillStyle = 'rgba(217, 162, 78, 0.9)';
-  ctx.beginPath();
-  ctx.roundRect(s * 0.46, s * 0.3, s * 0.08, 3, 1.5);
-  ctx.fill();
-
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const max = s * 0.8;
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  const { lines, size } = fitTitle(ctx, title, s * 0.84, s * 0.6);
+  const lineHeight = size * LINE_HEIGHT;
+  const blockTop = s * 0.53 - (lines.length * lineHeight) / 2;
 
-  ctx.direction = primaryRtl ? 'rtl' : 'ltr';
-  ctx.fillStyle = '#eef3f1';
-  fitText(ctx, primary, max, 700, 62);
-  ctx.fillText(primary, s * 0.5, s * 0.45);
+  ctx.fillStyle = 'rgba(217, 162, 78, 0.92)';
+  ctx.beginPath();
+  ctx.roundRect(s * 0.45, Math.max(s * 0.08, blockTop - s * 0.07), s * 0.1, 5, 2.5);
+  ctx.fill();
 
-  ctx.direction = primaryRtl ? 'ltr' : 'rtl';
-  ctx.fillStyle = 'rgba(185, 227, 214, 0.68)';
-  fitText(ctx, secondary, max * 0.92, 500, 30);
-  ctx.fillText(secondary, s * 0.5, s * 0.61);
+  ctx.font = `760 ${size}px ${FONT}`;
+  ctx.fillStyle = '#f4f8f6';
+  lines.forEach((line, i) => ctx.fillText(line, s * 0.5, blockTop + lineHeight * (i + 0.5)));
 
   return canvas;
 }
@@ -169,7 +181,7 @@ function edgeLines(half: number, radius: number): BufferGeometry {
  */
 export async function createDie(options: DieOptions): Promise<DieHandle> {
   try {
-    await document.fonts.load(`700 62px ${FONT}`, 'EN0123');
+    await document.fonts.load(`760 96px ${FONT}`, options.faces.map((f) => f.title).join(' '));
   } catch {
     // A failed font load falls back to the system family; the textures still render.
   }
@@ -189,7 +201,7 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 40);
-  camera.position.set(0, 0, 5.05);
+  camera.position.set(0, 0, 4.65);
 
   scene.add(new HemisphereLight(0xb9e3d6, 0x0b2420, 1.15));
   const key = new DirectionalLight(0xf3f8f6, 1.55);
@@ -203,14 +215,13 @@ export async function createDie(options: DieOptions): Promise<DieHandle> {
   const faces: Face[] = [];
   const materials: MeshPhysicalMaterial[] = [];
   const textures: CanvasTexture[] = [];
-  const other = options.lang === 'fa' ? 'en' : 'fa';
   for (const id of SKILL_ORDER) {
     const geometry = GEOMETRY[id];
     const normal = new Vector3(...geometry.normal);
     const up = new Vector3(...geometry.up);
     faces.push({ id, normal, up, rest: restQuaternion(normal, up) });
-    const title = options.faces.find((f) => f.id === id)?.title ?? OTHER_TITLE[id][options.lang];
-    const texture = new CanvasTexture(faceCanvas(title, OTHER_TITLE[id][other], options.lang === 'fa'));
+    const title = options.faces.find((f) => f.id === id)?.title ?? id;
+    const texture = new CanvasTexture(faceCanvas(title, options.lang === 'fa'));
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = anisotropy;
     textures.push(texture);

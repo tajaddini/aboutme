@@ -51,8 +51,8 @@ function toSlot(cx: number, cy: number, w: number, h: number, slot: Slot): strin
 }
 
 /**
- * Landscape composition: laptop column, the drawn card in the middle and a deck of playing cards at
- * the inline end (right in EN, left in FA). Picking a card springs it out of its slot while the
+ * Landscape composition: the drawn card, a deck of playing cards and the laptop column, in reading
+ * order (cards left and laptop right in EN, mirrored in FA). Picking a card springs it out of its slot while the
  * previously drawn card folds back into the slot it now has. Wheel over the deck cycles the cards.
  */
 export function DesktopDeck({
@@ -170,7 +170,6 @@ export function DesktopDeck({
         {title}
       </h2>
       <div className={s.grid}>
-        <LaptopAnchor className={s.laptop} />
         <div className={s.stage}>
           <div className={s.slot} ref={hostRef}>
             {current && (
@@ -220,6 +219,7 @@ export function DesktopDeck({
             );
           })}
         </div>
+        <LaptopAnchor className={s.laptop} />
       </div>
       {ghost && (
         <div

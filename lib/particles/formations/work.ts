@@ -8,8 +8,8 @@ import { centredRect } from './shape';
  * Work: the closed laptop (a wide, thin slab) turns into a 3/4 view of the machine, the lid swings
  * open ~110° and the screen comes up in golden crest. Body parts are mallard with bright edges.
  * Idle: slow float while the code on the screen scrolls. Mouse drag on the anchor (`frame.state`
- * dragYaw/dragPitch, see useLaptopDrag) turns it; it eases back once released. In the stacked
- * (portrait) layout the laptop recedes — dimmer and smaller — once the deck has taken over.
+ * dragYaw/dragPitch, see useLaptopDrag) turns it; it eases back once released. The pose follows the
+ * anchor: on the right half of the page the laptop turns its screen towards the left (cards side).
  */
 export function createWorkFormation(): Formation {
   let model: LaptopPoints | null = null;
@@ -18,10 +18,9 @@ export function createWorkFormation(): Formation {
   let ty = 0;
   /** Seconds since the funnel delivered the particles; -1 while it is still in flight. */
   let settledAt = -1;
-  /** Eased 0..1 recede of the portrait layout. */
-  let recede = 0;
   let fieldsDirty = true;
-  let lastFields = -1;
+  /** +1 turns the screen towards the right, -1 (laptop on the right of the page) towards the left. */
+  let yawSign = 1;
 
   const off = PALETTE.mallardDeep;
   /** Screen particles: u across the screen and a per-particle 0..1 tint/alpha seed for the scrolling code. */
@@ -42,12 +41,12 @@ export function createWorkFormation(): Formation {
         screenU[i] = (model.x[i] - SCREEN.x0) / (SCREEN.x1 - SCREEN.x0);
         screenSeed[i] = ctx.random();
       }
-      const box = posedBounds(VIEW.pitch, VIEW.yaw);
+      yawSign = rect.cx > ctx.viewport.width * 0.1 ? -1 : 1;
+      const box = posedBounds(VIEW.pitch, yawSign * VIEW.yaw);
       scale = Math.min((rect.width * 0.97) / box.w, (rect.height * 0.95) / box.h);
       tx = rect.cx - box.cx * scale;
       ty = rect.cy - box.cy * scale;
       fieldsDirty = true;
-      lastFields = -1;
       // Park everything on the closed slab until the first update writes the real pose.
       for (let i = 0; i < out.count; i++) out.alpha[i] = 0;
     },
@@ -73,11 +72,6 @@ export function createWorkFormation(): Formation {
       const flicker = 0.86 + 0.14 * Math.sin(t * 47) * Math.sin(t * 13);
       const settle = smoothstep(1.2, 2.2, t);
 
-      const compact = frame.state.compact === true;
-      const target = compact ? smoothstep(1.6, 2.5, t) : 0;
-      recede = reducedMotion ? target : recede + (target - recede) * Math.min(1, frame.dt * 3.2);
-      if (recede < 0.002) recede = 0;
-
       const st0 = frame.state;
       const wantYaw = typeof st0.dragYaw === 'number' && !reducedMotion ? st0.dragYaw : 0;
       const wantPitch = typeof st0.dragPitch === 'number' && !reducedMotion ? st0.dragPitch : 0;
@@ -86,7 +80,7 @@ export function createWorkFormation(): Formation {
       pitchOff += (wantPitch - pitchOff) * follow;
       const a =
         VIEW.closedPitch + (VIEW.pitch - VIEW.closedPitch) * tilt + Math.sin(time * 0.37) * 0.014 * settle + pitchOff * settle;
-      const b = VIEW.yaw * tilt + Math.sin(time * 0.29 + 1.7) * 0.022 * settle + yawOff * settle;
+      const b = yawSign * VIEW.yaw * tilt + Math.sin(time * 0.29 + 1.7) * 0.022 * settle + yawOff * settle;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
       const cb = Math.cos(b);
@@ -94,12 +88,10 @@ export function createWorkFormation(): Formation {
       const ct = Math.cos(theta);
       const st = Math.sin(theta);
 
-      const sc = scale * (1 - 0.2 * recede);
-      const dim = 1 - 0.62 * recede;
       const cx = tx;
-      const cy = ty + Math.sin(time * 0.55) * 3.4 * settle + recede * 46;
+      const cy = ty + Math.sin(time * 0.55) * 3.4 * settle;
 
-      const writingFields = fieldsDirty || t < 2.6 || Math.abs(recede - lastFields) > 0.004;
+      const writingFields = fieldsDirty || t < 2.6;
       if (writingFields) {
         for (let i = 0; i < out.count; i++) {
           const i3 = i * 3;
@@ -109,17 +101,16 @@ export function createWorkFormation(): Formation {
             out.color[i3] = m.color[i3];
             out.color[i3 + 1] = m.color[i3 + 1];
             out.color[i3 + 2] = m.color[i3 + 2];
-            out.alpha[i] = m.alpha[i] * dim;
+            out.alpha[i] = m.alpha[i];
           } else {
             out.color[i3] = off[0] + (m.color[i3] - off[0]) * pv;
             out.color[i3 + 1] = off[1] + (m.color[i3 + 1] - off[1]) * pv;
             out.color[i3 + 2] = off[2] + (m.color[i3 + 2] - off[2]) * pv;
-            out.alpha[i] = m.alpha[i] * (0.05 + 0.95 * pv) * (pv < 0.98 ? flicker : 1) * dim;
+            out.alpha[i] = m.alpha[i] * (0.05 + 0.95 * pv) * (pv < 0.98 ? flicker : 1);
           }
-          out.size[i] = m.size[i] * sc;
+          out.size[i] = m.size[i] * scale;
           out.glyph[i] = m.glyph[i];
         }
-        lastFields = recede;
         fieldsDirty = false;
       }
 
@@ -153,13 +144,13 @@ export function createWorkFormation(): Formation {
             out.color[i3] = deep[0] + (copper[0] - deep[0]) * k;
             out.color[i3 + 1] = deep[1] + (copper[1] - deep[1]) * k;
             out.color[i3 + 2] = deep[2] + (copper[2] - deep[2]) * k;
-            out.alpha[i] = (0.5 + s * 0.4) * dim;
+            out.alpha[i] = 0.5 + s * 0.4;
             continue;
           }
           out.color[i3] = c[0];
           out.color[i3 + 1] = c[1];
           out.color[i3 + 2] = c[2];
-          out.alpha[i] = al * dim;
+          out.alpha[i] = al;
         }
       }
 
@@ -178,9 +169,9 @@ export function createWorkFormation(): Formation {
         }
         const y1 = ly * ca - lz * sa;
         const z1 = ly * sa + lz * ca;
-        pos[i3] = (px * cb + z1 * sb) * sc + cx;
-        pos[i3 + 1] = y1 * sc + cy;
-        pos[i3 + 2] = (-px * sb + z1 * cb) * sc;
+        pos[i3] = (px * cb + z1 * sb) * scale + cx;
+        pos[i3 + 1] = y1 * scale + cy;
+        pos[i3 + 2] = (-px * sb + z1 * cb) * scale;
       }
 
       return !reducedMotion;

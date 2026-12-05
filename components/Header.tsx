@@ -11,11 +11,14 @@ import { useSection } from './useSection';
 const NAV = ['about', 'work', 'skills', 'contact'] as const satisfies readonly (typeof SECTION_IDS)[number][];
 const LANGUAGE_FOCUS_KEY = 'portfolio-language-focus';
 
-/** Logo size in px when the surname is docked in the header (larger on phones, where it has the row to itself). */
+/** Logo size in px when the surname is docked in the header (smaller on phones, where it shares the bar with the section label). */
 function logoSize(width: number): number {
-  if (width <= 720) return Math.min(30, Math.max(24, width * 0.066));
-  return Math.min(24, Math.max(17, width * 0.0125));
+  if (width <= 720) return Math.min(34, Math.max(28, width * 0.08));
+  return Math.min(42, Math.max(26, width * 0.028));
 }
+
+/** Free space kept between the docked logo and the nav / language pill. */
+const LOGO_NAV_GAP = 20;
 
 export function Header({ content, selection }: { content: PageContent; selection: string }) {
   const { site, cvHref, alternateHref, lang } = content;
@@ -25,6 +28,7 @@ export function Header({ content, selection }: { content: PageContent; selection
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const language = useRef<HTMLAnchorElement>(null);
+  const nav = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -38,7 +42,8 @@ export function Header({ content, selection }: { content: PageContent; selection
       const el = brand.current;
       const slot = document.querySelector<HTMLElement>('[data-brand-slot]');
       const head = header.current;
-      if (!el || !slot || !head) return;
+      const navBox = nav.current;
+      if (!el || !slot || !head || !navBox) return;
       const D = document.documentElement.dataset.transitioning === 'true' ? SECTION_TRANSITION_MS : 0;
       const box = slot.getBoundingClientRect();
       const width = window.innerWidth;
@@ -48,10 +53,13 @@ export function Header({ content, selection }: { content: PageContent; selection
       let s = 1;
       if (!onLanding) {
         const fontPx = parseFloat(getComputedStyle(el).fontSize);
-        s = logoSize(width) / fontPx;
         const gutter = parseFloat(getComputedStyle(head).paddingInlineStart);
+        // The slot box is the logo's natural size, so the docked width is box.width * s: shrink s if it would reach the nav.
+        const room = width - 2 * gutter - navBox.getBoundingClientRect().width - LOGO_NAV_GAP;
+        s = Math.min(logoSize(width) / fontPx, room / box.width);
+        const logoH = box.height * s;
         x = rtl ? width - gutter - box.width * s : gutter;
-        y = (head.offsetHeight - box.height * s) / 2;
+        y = (head.offsetHeight - logoH) / 2;
       }
       const style = el.style;
       style.setProperty('--brand-x', `${x}px`);
@@ -134,7 +142,7 @@ export function Header({ content, selection }: { content: PageContent; selection
         {site.surname}
       </a>
       <div className={styles.backdrop} data-open={menuOpen} aria-hidden="true" />
-      <nav className={styles.nav} aria-label={UI_LABELS[lang].sections}>
+      <nav ref={nav} className={styles.nav} aria-label={UI_LABELS[lang].sections}>
         <ul className={styles.sections}>
           {NAV.map((id, k) => {
             const i = k + 1;

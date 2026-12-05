@@ -45,7 +45,7 @@
 .tagline {
   grid-area: tagline;
   max-width: 36ch;
-  font-size: clamp(1.05rem, 0.92rem + 0.6vw, 1.5rem);
+  font-size: var(--fs-1);
   font-weight: 420;
   line-height: 1.4;
   color: var(--c-muted);

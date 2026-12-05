@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import type { ProjectContent } from '@/lib/content/types';
-import { setFormationState } from '@/lib/particles/state';
 import { useSection } from '../useSection';
 import s from './Work.module.css';
 import { CardBody } from './work/Card';
@@ -20,10 +19,8 @@ export function Work({ projects, title, active, onSelect }: {
   const section = useSection();
   const shown = useRef<boolean | null>(null);
 
-  // The laptop recedes behind the deck in the portrait layout; it also lives in a different box per
-  // layout, so the engine re-measures when the tree actually swaps.
+  // The laptop lives in a different box per layout, so the engine re-measures when the tree swaps.
   useEffect(() => {
-    setFormationState('work', { compact });
     const swapped = shown.current !== null && shown.current !== compact;
     shown.current = compact;
     if (!swapped) return;

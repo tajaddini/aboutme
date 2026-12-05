@@ -48,7 +48,7 @@ const BUDGET = {
   screen: 0.34,
   bezel: 0.055,
   keys: 0.25,
-  pad: 0.032,
+  pad: 0.042,
   lip: 0.06,
   sides: 0.032,
   edges: 0.028,
@@ -255,9 +255,9 @@ export function buildLaptop(count: number, rand: () => number): LaptopPoints {
   }
 
   // — Trackpad: bright rim, near-empty glass. —
-  const padX = 0.085;
-  const padZ0 = 0.4;
-  const padZ1 = 0.55;
+  const padX = 0.115;
+  const padZ0 = 0.385;
+  const padZ1 = 0.575;
   const padBudget = count * BUDGET.pad;
   outline(-padX, padX, padZ0, padZ1, padBudget * 0.7, rand, (x, z, stride) => {
     put(x, 0.001, z, 0, PALETTE.pearl, 0.6, stride * 1.15);

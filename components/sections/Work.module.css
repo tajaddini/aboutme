@@ -1,7 +1,8 @@
 /* Work: laptop (particle anchor) + the drawn card + the deck.
-   Landscape: laptop | drawn card | deck of playing cards at the inline end (right in EN, left in FA).
-   Portrait: title, laptop area, then a horizontal fan of cards that appears after the laptop has played.
-   Shared pieces: playing-card faces, iridescent sheen, type badge, overlays (card modal, title picker). */
+   Landscape: drawn card | deck of playing cards | laptop (cards at the inline start, laptop at the inline end:
+   left/right in EN, mirrored in FA).
+   Portrait: title, laptop area (reaching behind the cards), then a horizontal fan of cards that appears after the laptop has played.
+   Shared pieces: playing-card faces, frosted glass, type badge, overlays (card modal, title picker). */
 
 /* ==========================================================================
    Laptop anchor (both layouts)
@@ -37,7 +38,10 @@
   overflow: hidden;
   border-radius: var(--radius-l);
   border: 1px solid rgb(185 227 214 / 0.2);
-  background: linear-gradient(160deg, var(--c-card-past-hover), var(--c-card-past) 62%);
+  /* Frosted glass: a dark semi-opaque tint over a strongly blurred backdrop (the particles). */
+  background: linear-gradient(160deg, rgb(22 29 28 / 0.7), rgb(10 14 13 / 0.78) 62%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  backdrop-filter: blur(22px) saturate(1.1);
   box-shadow:
     0 30px 60px -38px #000,
     0 2px 6px rgb(0 0 0 / 0.45),
@@ -45,7 +49,7 @@
 }
 
 .face[data-status='current'] {
-  background: linear-gradient(160deg, var(--c-card-current-hover), var(--c-card-current) 62%);
+  background: linear-gradient(160deg, rgb(21 46 41 / 0.72), rgb(9 22 19 / 0.8) 62%);
   border-color: rgb(217 162 78 / 0.3);
 }
 
@@ -61,7 +65,8 @@
 .sheen {
   overflow: hidden;
   mix-blend-mode: color-dodge;
-  opacity: 0.38;
+  opacity: 0.1;
+  filter: blur(14px) saturate(0.6);
 }
 
 .sheen::before {
@@ -85,7 +90,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.7) 47%, transparent 62%);
+  background: linear-gradient(115deg, transparent 32%, rgb(255 255 255 / 0.4) 47%, transparent 62%);
   background-size: 260% 100%;
   mix-blend-mode: overlay;
   animation: sheen-sweep 8s ease-in-out infinite;
@@ -93,8 +98,8 @@
 
 .glare {
   mix-blend-mode: screen;
-  opacity: 0.55;
-  background: radial-gradient(circle at var(--mx, 28%) var(--my, 16%), rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 50%);
+  opacity: 0.35;
+  background: radial-gradient(circle at var(--mx, 28%) var(--my, 16%), rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 50%);
   transition: opacity var(--dur-2) var(--ease-out);
 }
 
@@ -117,7 +122,7 @@
 /* — Card contents — */
 .head {
   display: grid;
-  gap: var(--sp-1);
+  gap: var(--sp-2);
   padding: var(--pad, var(--sp-5)) var(--pad, var(--sp-5)) var(--sp-3);
 }
 
@@ -171,9 +176,10 @@
 }
 
 .cardTitle {
-  font-size: var(--fs-1);
+  padding-block: var(--sp-1);
+  font-size: calc(var(--fs-1) * 1.12);
   font-weight: 700;
-  line-height: var(--lh-snug);
+  line-height: 1.38;
   text-wrap: balance;
 }
 
@@ -268,7 +274,7 @@
 .grid {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.84fr) minmax(14.5rem, 0.62fr);
+  grid-template-columns: minmax(0, 0.84fr) minmax(14.5rem, 0.62fr) minmax(0, 1.14fr);
   gap: clamp(0.75rem, 2vw, 2.5rem);
   align-items: stretch;
 }
@@ -282,7 +288,7 @@
 /* The drawn card is ~12% smaller than its column; this box also hosts the tilt variables. */
 .slot {
   position: absolute;
-  inset-block: 6%;
+  inset-block: 1% 11%;
   inset-inline: 0 12%;
   z-index: 4;
 }
@@ -313,7 +319,7 @@
 .deck {
   --card-h: clamp(4.4rem, 12vh, 6.4rem);
   position: relative;
-  align-self: center;
+  align-self: start;
   block-size: 88%;
   min-height: 0;
 }
@@ -397,8 +403,18 @@
 .portrait {
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-rows: auto minmax(0, 3.5fr) minmax(0, 6.5fr);
   gap: var(--sp-2);
+}
+
+/* The laptop is larger than its row: wider than the column and reaching down behind the (frosted) cards. */
+.band {
+  margin-inline: -5%;
+  margin-block-end: calc(-1 * clamp(2.5rem, 24vw, 7rem));
+}
+
+.laptop {
+  min-height: 0;
 }
 
 .deckArea {
@@ -635,7 +651,7 @@
    ========================================================================== */
 @media (max-width: 980px) and (orientation: landscape) {
   .grid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(13rem, 0.64fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(13rem, 0.64fr) minmax(0, 0.95fr);
   }
 }
 
@@ -662,6 +678,43 @@
 
   .tags {
     padding-block-end: var(--sp-3);
+  }
+}
+
+/* ==========================================================================
+   Phones / portrait: compact titles, tags in one scrollable row
+   ========================================================================== */
+@media (max-width: 720px), (orientation: portrait) {
+  .head {
+    gap: var(--sp-1);
+  }
+
+  .cardTitle {
+    font-size: var(--fs-1);
+    line-height: var(--lh-snug);
+    padding-block: 0;
+  }
+
+  /* Touches on an overflowing row stay inside it (see Tags in Card.tsx). */
+  .tags {
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tags::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tags :global(.chip) {
+    flex: none;
+    padding: 0.12em 0.55em;
+    font-size: var(--fs--2);
+    line-height: 1.4;
+    white-space: nowrap;
   }
 }
 

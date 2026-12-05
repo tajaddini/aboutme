@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ProjectContent } from '@/lib/content/types';
 import s from '../Work.module.css';
 
@@ -9,6 +9,37 @@ export function TypeBadge({ type, label }: { type: ProjectContent['type']; label
     <span className={s.badge} data-type={type}>
       {label}
     </span>
+  );
+}
+
+/**
+ * Tag chips. Wrapped on desktop; one horizontally scrolling row on phones. While the row overflows,
+ * its touches stay inside it, so neither the section swipe (window listeners) nor the card swipe
+ * (`useSwipeDeck` on an ancestor) sees them. Only the horizontal axis scrolls, which `data-scroll-region`
+ * (vertical-only in `lib/sections/input.ts`) cannot express.
+ */
+function Tags({ tags }: { tags: string[] }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const own = (e: TouchEvent) => {
+      if (el.scrollWidth > el.clientWidth + 1) e.stopPropagation();
+    };
+    const types = ['touchstart', 'touchmove', 'touchend'] as const;
+    for (const type of types) el.addEventListener(type, own, { passive: true });
+    return () => {
+      for (const type of types) el.removeEventListener(type, own);
+    };
+  }, []);
+  return (
+    <ul ref={ref} className={`chips ${s.tags}`}>
+      {tags.map((tag) => (
+        <li key={tag} className="chip">
+          {tag}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -121,13 +152,7 @@ export function CardBody({
           </button>
         )}
       </div>
-      <ul className={`chips ${s.tags}`}>
-        {project.tags.map((tag) => (
-          <li key={tag} className="chip">
-            {tag}
-          </li>
-        ))}
-      </ul>
+      <Tags tags={project.tags} />
     </>
   );
 }
