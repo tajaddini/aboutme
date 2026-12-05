@@ -5,9 +5,8 @@
 .root {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   grid-template-areas:
-    'die panel'
     'icon panel';
   column-gap: clamp(2rem, 5vw, 6rem);
   row-gap: var(--sp-3);
@@ -25,9 +24,11 @@
 
 .dieSlot {
   --die-size: clamp(10rem, 36vh, 21rem);
-  grid-area: die;
+  grid-area: icon;
+  position: relative;
+  z-index: 1;
   justify-self: center;
-  align-self: start;
+  align-self: center;
   width: var(--die-size);
   height: var(--die-size);
   margin-top: var(--sp-4);
@@ -98,6 +99,21 @@
   align-content: start;
 }
 
+.body > * {
+  animation: skill-text-in 600ms var(--ease-out) both;
+}
+
+.body > :nth-child(2) { animation-delay: 80ms; }
+.body > :nth-child(3) { animation-delay: 160ms; }
+
+@keyframes skill-text-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body > * { animation: none; }
+}
+
 .summary {
   color: var(--c-text);
   font-size: var(--fs-1);
@@ -155,9 +171,8 @@
 @media (orientation: portrait) and (max-width: 899px) {
   .root {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(7rem, 1fr) auto;
+    grid-template-rows: minmax(12rem, 1fr) auto;
     grid-template-areas:
-      'die'
       'icon'
       'panel';
     row-gap: var(--sp-3);
@@ -184,9 +199,9 @@
 /* Short landscape (phones on their side): three columns, everything within the viewport height. */
 @media (max-height: 560px) and (min-width: 560px) and (orientation: landscape) {
   .root {
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 0.6fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
     grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: 'icon die panel';
+    grid-template-areas: 'icon panel';
     column-gap: var(--sp-4);
   }
 
@@ -232,10 +247,9 @@
 @media (max-width: 720px) and (orientation: portrait) {
   .root {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(7rem, 1.15fr) minmax(5.5rem, 0.85fr) auto;
+    grid-template-rows: auto minmax(10rem, 1fr) auto;
     grid-template-areas:
       'title'
-      'die'
       'icon'
       'panel';
     row-gap: var(--sp-3);
@@ -248,7 +262,7 @@
   }
 
   .dieSlot {
-    grid-area: die;
+    grid-area: icon;
     justify-self: center;
     align-self: center;
     width: auto;
@@ -259,13 +273,13 @@
   }
 
   .panel {
-    align-self: end;
+    align-self: start;
     align-content: start;
     gap: var(--sp-3);
     max-width: none;
     max-height: 48dvh;
-    padding: 0;
-    overflow: hidden;
+    padding: 0 0 var(--sp-5);
+    overflow-y: auto;
   }
 
   .pick {
@@ -316,7 +330,7 @@
   }
 
   .items li {
-    font-size: var(--fs--1);
+    font-size: var(--fs-0);
     line-height: 1.35;
   }
 }

@@ -272,6 +272,7 @@
 }
 
 .grid {
+  grid-row: 2;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 0.84fr) minmax(14.5rem, 0.62fr) minmax(0, 1.14fr);
@@ -409,6 +410,7 @@
 
 /* The laptop is larger than its row: wider than the column and reaching down behind the (frosted) cards. */
 .band {
+  grid-row: 2;
   margin-inline: -5%;
   margin-block-end: calc(-1 * clamp(2.5rem, 24vw, 7rem));
 }
@@ -418,6 +420,7 @@
 }
 
 .deckArea {
+  grid-row: 3;
   position: relative;
   z-index: 3;
   min-height: 0;

@@ -188,7 +188,7 @@
 .footer {
   position: relative;
   flex: 0 0 auto;
-  padding-block: 0.9rem max(1rem, env(safe-area-inset-bottom));
+  padding-block: 0.9rem max(2rem, env(safe-area-inset-bottom));
   text-align: center;
   font-size: var(--fs--2);
   letter-spacing: 0.04em;
@@ -252,7 +252,7 @@
   }
 
   .footer {
-    padding-block: 0.4rem max(0.75rem, env(safe-area-inset-bottom));
+    padding-block: 0.4rem max(1.5rem, env(safe-area-inset-bottom));
   }
 }
 

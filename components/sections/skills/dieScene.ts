@@ -102,8 +102,8 @@ function wrapWords(ctx: CanvasRenderingContext2D, text: string, max: number): st
 function fitTitle(ctx: CanvasRenderingContext2D, text: string, max: number, maxHeight: number): { lines: string[]; size: number } {
   let lines: string[] = [text];
   let size = 40;
-  for (let trial = 128; trial >= 40; trial -= 4) {
-    ctx.font = `760 ${trial}px ${FONT}`;
+  for (let trial = 72; trial >= 40; trial -= 4) {
+    ctx.font = `400 ${trial}px ${FONT}`;
     lines = wrapWords(ctx, text, max);
     size = trial;
     if (lines.length <= 3 && lines.length * trial * LINE_HEIGHT <= maxHeight && lines.every((l) => ctx.measureText(l).width <= max)) break;
@@ -145,7 +145,7 @@ function faceCanvas(title: string, rtl: boolean): HTMLCanvasElement {
   ctx.roundRect(s * 0.45, Math.max(s * 0.08, blockTop - s * 0.07), s * 0.1, 5, 2.5);
   ctx.fill();
 
-  ctx.font = `760 ${size}px ${FONT}`;
+  ctx.font = `400 ${size}px ${FONT}`;
   ctx.fillStyle = '#f4f8f6';
   lines.forEach((line, i) => ctx.fillText(line, s * 0.5, blockTop + lineHeight * (i + 0.5)));
 
@@ -181,7 +181,7 @@ function edgeLines(half: number, radius: number): BufferGeometry {
  */
 export async function createDie(options: DieOptions): Promise<DieHandle> {
   try {
-    await document.fonts.load(`760 96px ${FONT}`, options.faces.map((f) => f.title).join(' '));
+    await document.fonts.load(`400 72px ${FONT}`, options.faces.map((f) => f.title).join(' '));
   } catch {
     // A failed font load falls back to the system family; the textures still render.
   }

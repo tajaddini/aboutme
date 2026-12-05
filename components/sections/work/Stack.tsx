@@ -15,9 +15,7 @@ import { useWorkEnv } from './useWorkEnv';
 
 const WORK = sectionIndex('work');
 /** The laptop plays alone first; the cards come in this long after the section becomes active. */
-const REVEAL_DELAY_MS = 2200;
-/** Set once the cards have appeared in this visit: later returns show them immediately. */
-let revealed = false;
+const REVEAL_DELAY_MS = 1200;
 
 /**
  * Portrait composition: title, the laptop area on top and a horizontal fan of cards below it. Swipe
@@ -38,22 +36,25 @@ export function Stack({
   const section = useSection();
   const here = section.index === WORK;
   const fanRef = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(revealed);
+  const [shown, setShown] = useState(false);
   const [picker, setPicker] = useState(false);
   const [more, setMore] = useState(false);
 
   useEffect(() => {
-    if (!here || shown) return;
-    if (revealed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!here) {
+      setShown(false);
+      return;
+    }
+    if (section.transitioning || shown) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setShown(true);
       return;
     }
     const id = window.setTimeout(() => {
-      revealed = true;
       setShown(true);
     }, REVEAL_DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [here, shown]);
+  }, [here, section.transitioning, shown]);
 
   const n = projects.length;
   const a = Math.max(0, projects.findIndex((p) => p.slug === active));

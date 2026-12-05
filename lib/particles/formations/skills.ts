@@ -203,9 +203,9 @@ export function createSkillsFormation(): Formation {
         a *= 0.55 + 0.45 * sheen;
       }
       if (flag & FLAG_BLINK) a *= 0.14 + 0.86 * blink;
-      out.color[c] = r;
-      out.color[c + 1] = g;
-      out.color[c + 2] = b;
+      out.color[c] = r + (pr - r) * 0.2;
+      out.color[c + 1] = g + (pg - g) * 0.2;
+      out.color[c + 2] = b + (pb - b) * 0.2;
       out.alpha[i] = a;
       out.size[i] = size;
       out.glyph[i] = glyph[i];

@@ -22,6 +22,7 @@ export function pageMetadata(lang: Lang, route = '', title?: string): Metadata {
   const pageTitle = title ?? site.meta_title;
   return {
     title: pageTitle,
+    icons: { icon: withBase('/icon.svg') },
     alternates: { canonical, languages: { en: url('en'), fa: url('fa') } },
     openGraph: { title: pageTitle, url: canonical, type: 'website', locale: lang === 'fa' ? 'fa_IR' : 'en_US' },
   };

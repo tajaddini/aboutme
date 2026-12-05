@@ -97,7 +97,7 @@ export function Skills({ skills, title, selected, onSelect }: {
       <div className={s.dieSlot}>
         {active && <Die faces={faces} selected={selected} onSelect={onSelect} onTap={mobile ? () => setPicking(true) : undefined} />}
       </div>
-      <div className={s.panel} data-scroll-region={mobile ? undefined : true}>
+      <div className={s.panel} data-scroll-region>
         {mobile ? (
           <button
             type="button"
@@ -133,6 +133,7 @@ export function Skills({ skills, title, selected, onSelect }: {
           </div>
         )}
         <div
+          key={skill.id}
           id="skill-panel"
           role={mobile ? undefined : 'tabpanel'}
           aria-labelledby={mobile ? undefined : `skill-tab-${skill.id}`}
