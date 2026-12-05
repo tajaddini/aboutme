@@ -1,0 +1,16 @@
+.page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem var(--gutter) 4rem;
+  line-height: var(--lh-body);
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+
+.page a { color: var(--c-pearl-light); }
+.project { margin-block: 2rem; padding: 1.5rem; background: var(--c-bg-raised); border-radius: var(--radius-m); }

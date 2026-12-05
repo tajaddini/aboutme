@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+npm-debug.log*
+/test-results/
+/screenshots/
+CONTENT-REVIEW.md
+cache/

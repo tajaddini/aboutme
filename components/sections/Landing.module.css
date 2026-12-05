@@ -1,0 +1,181 @@
+/* Landing composition: ocean above, shore block below. Same identity, re-composed per format. */
+.root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ocean {
+  flex: 1 1 auto;
+  min-height: 0;
+  cursor: crosshair;
+}
+
+.shore {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-areas:
+    'slot'
+    'tagline'
+    'cue';
+  justify-items: center;
+  gap: clamp(0.5rem, 0.2rem + 1vh, 1.2rem);
+  padding: clamp(2.2rem, 1.2rem + 3.2vh, 4.2rem) var(--gutter) clamp(0.8rem, 0.3rem + 1.8vh, 1.8rem);
+  text-align: center;
+}
+
+/* Invisible twin of the header brand: the brand morphs onto this box. Same size token as .brand. */
+.slot {
+  grid-area: slot;
+  font-size: var(--brand-fs);
+  font-weight: 860;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+:lang(fa) .slot {
+  letter-spacing: 0;
+  font-weight: 900;
+  line-height: 1.3; /* Persian display type has deep descenders */
+}
+
+.tagline {
+  grid-area: tagline;
+  max-width: 36ch;
+  font-size: clamp(1.05rem, 0.92rem + 0.6vw, 1.5rem);
+  font-weight: 420;
+  line-height: 1.4;
+  color: var(--c-muted);
+  text-wrap: balance;
+}
+
+:lang(fa) .tagline {
+  line-height: 1.8;
+  font-weight: 400;
+}
+
+/* Down cue: a thread of light with a droplet that runs down it and fades. */
+.cue {
+  grid-area: cue;
+  position: relative;
+  width: 2.75rem;
+  height: 3.4rem;
+  cursor: pointer;
+}
+
+.cue::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: linear-gradient(to bottom, transparent, rgb(140 203 184 / 0.6) 30%, rgb(140 203 184 / 0.6) 70%, transparent);
+}
+
+.cue::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--c-crest);
+  box-shadow: 0 0 12px 2px rgb(217 162 78 / 0.55);
+  opacity: 0;
+  animation: drop 2.6s var(--ease-in-out) infinite;
+}
+
+@keyframes drop {
+  0% {
+    top: 0;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 6px);
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue::after {
+    animation: none;
+    top: 55%;
+    opacity: 0.9;
+  }
+}
+
+/* Ultra-wide (21:9 and beyond): one low row, so the ocean keeps the height.
+   Tagline at the start edge, surname centred, cue at the end edge. */
+@media (min-aspect-ratio: 2/1) and (min-width: 1500px) {
+  .shore {
+    grid-template-areas: 'tagline slot cue';
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    padding-top: clamp(2rem, 4vh, 3.5rem);
+  }
+
+  .tagline {
+    justify-self: start;
+    text-align: start;
+    max-width: 30ch;
+    padding-bottom: 0.9rem;
+  }
+
+  .cue {
+    justify-self: end;
+    align-self: end;
+  }
+}
+
+/* Phones in landscape: surname and tagline side by side, ocean gets the height. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .shore {
+    grid-template-areas: 'slot tagline cue';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--sp-6);
+    padding-top: 1.4rem;
+    padding-bottom: 0.7rem;
+    text-align: start;
+  }
+
+  .tagline {
+    justify-self: start;
+    max-width: 32ch;
+    font-size: var(--fs-0);
+  }
+
+  .cue {
+    height: 2.6rem;
+  }
+}
+
+/* Narrow portrait: tighter tagline measure so it never runs edge to edge. */
+@media (max-width: 600px) {
+  .tagline {
+    max-width: 30ch;
+  }
+}
+
+:global(.section:not([data-state])) .root {
+  position: static;
+}
+
+:global(.section:not([data-state])) .slot {
+  visibility: visible;
+}

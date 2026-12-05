@@ -1,0 +1,294 @@
+/* About: portrait (particle anchor) + content.
+   Portrait orientation (phones, tablets): the portrait is a hero at the top and the content scrolls over it
+   (the formation dims it via `veil`). Landscape: portrait column + content columns that fit without scrolling. */
+
+.root {
+  --hero-h: min(46svh, 26rem);
+  --fade: 2rem;
+  bottom: 0;
+}
+
+.portrait {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hero-h);
+  pointer-events: none;
+}
+
+.scroll {
+  position: absolute;
+  inset: 0;
+  padding-block: var(--fade) calc(var(--fade) + var(--gutter));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade) - var(--gutter) * 0.6), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade) - var(--gutter) * 0.6), transparent);
+}
+
+.content {
+  display: grid;
+  gap: var(--sp-6);
+  padding-top: calc(var(--hero-h) - var(--fade) + var(--sp-3));
+  /* Backdrop that travels with the text, so it stays legible over the receding portrait. */
+  background: linear-gradient(to bottom, transparent calc(var(--hero-h) - 3rem), rgb(11 15 14 / 0.9) calc(var(--hero-h) + 2rem));
+}
+
+:global(.section:not([data-state])) .scroll {
+  position: static;
+  padding: 0;
+  mask-image: none;
+}
+
+:global(.section:not([data-state])) .content {
+  padding: 0;
+  background: none;
+}
+
+:global(.section:not([data-state])) .portrait {
+  display: none;
+}
+
+.lede {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.heading {
+  font-size: var(--fs-3);
+}
+
+.intro {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.prose p + p {
+  margin-top: var(--sp-3);
+}
+
+.chip {
+  font-size: var(--fs--2);
+}
+
+.facts {
+  display: grid;
+  gap: var(--sp-5);
+  align-content: start;
+}
+
+.block {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+}
+
+.edu {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.edu li {
+  display: grid;
+  line-height: var(--lh-snug);
+}
+
+.edu strong {
+  color: var(--c-text);
+  font-weight: 620;
+}
+
+.years {
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-crest);
+  line-height: 1.6;
+}
+
+:lang(fa) .years {
+  font-family: var(--font-ui);
+}
+
+.school {
+  color: var(--c-muted);
+  font-size: var(--fs--1);
+}
+
+.interests {
+  color: var(--c-text);
+  font-size: var(--fs--1);
+  line-height: 1.7;
+}
+
+.interests li {
+  display: inline;
+}
+
+.interests li:not(:last-child)::after {
+  content: ',';
+  margin-inline-end: 0.34em;
+}
+
+:lang(fa) .interests li:not(:last-child)::after {
+  content: '،';
+}
+
+.list {
+  font-size: var(--fs--1);
+  line-height: 1.55;
+}
+
+.list ul {
+  gap: var(--sp-1);
+}
+
+.list li::before {
+  top: 0.62em;
+  width: 0.32em;
+  height: 0.32em;
+}
+
+/* Tablet portrait: portrait at the inline start, title beside it. */
+@media (orientation: portrait) and (min-width: 640px) {
+  .root {
+    --hero-h: min(40svh, 30rem);
+    --side: min(42%, calc(var(--hero-h) * 0.62));
+  }
+
+  .portrait {
+    inset-inline: 0 auto;
+    width: var(--side);
+  }
+
+  .content {
+    padding-top: 0;
+    column-gap: var(--sp-6);
+    background: linear-gradient(to bottom, transparent calc(var(--hero-h) - 2rem), rgb(11 15 14 / 0.9) calc(var(--hero-h) + 2rem));
+  }
+
+  .lede {
+    min-height: calc(var(--hero-h) - var(--fade));
+    margin-inline-start: calc(var(--side) + var(--sp-6));
+    align-content: center;
+  }
+
+  .heading {
+    font-size: var(--fs-4);
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5) var(--sp-6);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Landscape: portrait column beside the content. */
+@media (orientation: landscape) {
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+    gap: clamp(1.25rem, 3vw, 3.5rem);
+    max-width: 112rem;
+    margin-inline: auto;
+  }
+
+  .portrait,
+  .scroll {
+    position: relative;
+    inset: auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .portrait {
+    margin-block: var(--sp-4);
+  }
+
+  .content {
+    min-height: 100%;
+    padding-top: 0;
+    background: none;
+    align-content: center;
+  }
+
+  .heading {
+    font-size: min(var(--fs-3), 5.4vh);
+  }
+}
+
+/* Wide landscape: everything at once — intro column + facts column, no scrolling. */
+@media (orientation: landscape) and (min-width: 1100px) and (min-height: 600px) {
+  .root {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 2.15fr);
+  }
+
+  .scroll {
+    --fade: 0.5rem;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-areas:
+      'lede facts'
+      'intro facts';
+    grid-template-rows: auto 1fr;
+    gap: clamp(1rem, 2.6vh, 2rem) clamp(2rem, 3.4vw, 5rem);
+  }
+
+  .lede {
+    grid-area: lede;
+    align-self: end;
+  }
+
+  .intro {
+    grid-area: intro;
+    align-content: start;
+    gap: clamp(1rem, 2.6vh, 1.75rem);
+  }
+
+  .prose {
+    font-size: min(var(--fs-0), calc(0.5rem + 1.02vh));
+    line-height: 1.62;
+  }
+
+  .facts {
+    grid-area: facts;
+    align-self: center;
+    gap: clamp(1rem, 2.8vh, 2rem);
+  }
+
+  .list,
+  .interests,
+  .school {
+    font-size: min(var(--fs--1), calc(0.42rem + 0.9vh));
+  }
+}
+
+/* Short landscape (phones on their side): tighter type, smaller chips. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .root {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1.58fr);
+  }
+
+  .content {
+    align-content: start;
+    gap: var(--sp-5);
+  }
+
+  .scroll {
+    --fade: 2.25rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-5);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}

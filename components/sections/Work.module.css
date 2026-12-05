@@ -1,0 +1,403 @@
+/* Work: laptop (particle anchor) + the drawn card + the deck.
+   Landscape: three columns — laptop, drawn card, deck at the inline end (right in EN, left in FA).
+   The deck is a fanned stack of headers: choosing one takes it out of the deck (the others reflow)
+   and unfolds its card out of the header's own rectangle; the previous card folds back.
+   Portrait: the laptop holds the top of the screen behind a cascade deck whose headers sit at the
+   bottom edge of each card; tapping a header lifts that card to the top. */
+
+.root {
+  --draw-dur: 560ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --draw-dur: 0ms;
+  }
+}
+
+/* ==========================================================================
+   Landscape composition
+   ========================================================================== */
+.grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.92fr) minmax(17rem, 0.74fr);
+  gap: clamp(0.75rem, 2vw, 2.75rem);
+  align-items: stretch;
+}
+
+.laptop {
+  position: relative;
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-4);
+  min-width: 0;
+  min-height: 0;
+  padding-block: var(--sp-2) var(--sp-1);
+}
+
+.title {
+  font-size: var(--fs-2);
+  letter-spacing: -0.01em;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The card itself: same box in the stage and while it folds back into the deck. */
+.drawn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--c-card-past);
+  box-shadow:
+    0 30px 70px -42px #000,
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  transform-origin: 0 0;
+  outline: none;
+  transition:
+    transform var(--draw-dur) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.drawn[data-status='past'] {
+  background: linear-gradient(160deg, var(--c-card-past-hover), var(--c-card-past) 62%);
+}
+
+.drawn[data-status='current'] {
+  background: linear-gradient(160deg, var(--c-card-current-hover), var(--c-card-current) 62%);
+}
+
+.head {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-5) var(--sp-5) var(--sp-3);
+}
+
+.period {
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--c-muted);
+}
+
+[data-status='current'] > .head .period {
+  color: var(--c-crest);
+}
+
+:lang(fa) .period {
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+}
+
+.cardTitle {
+  font-size: var(--fs-1);
+  font-weight: 700;
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+
+.org {
+  font-size: var(--fs--1);
+  color: var(--c-pearl-light);
+}
+
+.scroll {
+  min-height: 0;
+  padding: var(--sp-1) var(--sp-5) var(--sp-4);
+}
+
+.tags {
+  padding: 0 var(--sp-5) var(--sp-5);
+}
+
+/* — Deck: fanned header rows, all of them visible, stretched to the column height. — */
+.deck {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 5px;
+  align-content: stretch;
+  min-height: 0;
+  /* Room for the focus ring inside the scroll container. */
+  padding: 4px 6px;
+  margin-inline: -6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  margin-inline-start: calc(var(--i, 0) * 2px);
+  border-radius: var(--radius-m);
+  background: var(--c-card-past);
+  text-align: start;
+  transition: background var(--dur-2) var(--ease-out);
+}
+
+.row[data-status='current'] {
+  background: var(--c-card-current);
+}
+
+.row:hover {
+  background: var(--c-card-past-hover);
+}
+
+.row[data-status='current']:hover {
+  background: var(--c-card-current-hover);
+}
+
+.rowIndex {
+  font-family: var(--font-mono);
+  font-size: var(--fs--2);
+  color: var(--c-muted);
+}
+
+:lang(fa) .rowIndex {
+  font-family: var(--font-ui);
+}
+
+.rowText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: var(--fs--1);
+  font-weight: 620;
+  line-height: 1.22;
+  color: var(--c-text);
+  text-wrap: balance;
+}
+
+.rowPeriod {
+  font-size: var(--fs--2);
+  color: var(--c-muted);
+}
+
+.row[data-status='current'] .rowPeriod {
+  color: var(--c-crest);
+}
+
+/* — The outline of the card on its way back into the deck. — */
+.ghost {
+  position: fixed;
+  inset: auto;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  transition:
+    transform 460ms var(--ease-in-out),
+    opacity 460ms linear;
+}
+
+/* ==========================================================================
+   Portrait composition: laptop behind, cascade deck in front
+   ========================================================================== */
+.portrait {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+.band {
+  position: absolute;
+  inset-block-start: 8%;
+  inset-inline: -3%;
+  height: 42%;
+  pointer-events: none;
+}
+
+.portrait .title {
+  position: relative;
+  z-index: 2;
+}
+
+.stack {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  margin-block-start: clamp(3.5rem, 15vh, 9rem);
+  --cascade: clamp(26px, 3.7vh, 34px);
+}
+
+.card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: calc(100% - (var(--n) - 1) * var(--cascade));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  background: var(--c-card-past);
+  box-shadow:
+    0 -16px 38px -20px #000,
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  transform: translateY(calc(var(--slot) * var(--cascade)));
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.card[data-status='current'] {
+  background: var(--c-card-current);
+}
+
+.card[data-active='true'][data-status='past'] {
+  background: linear-gradient(170deg, var(--c-card-past-hover), var(--c-card-past) 70%);
+}
+
+.card[data-active='true'][data-status='current'] {
+  background: linear-gradient(170deg, var(--c-card-current-hover), var(--c-card-current) 70%);
+}
+
+.cardOpen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  min-height: 0;
+  animation: card-open 320ms var(--ease-out);
+}
+
+@keyframes card-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.cardHeader {
+  margin-block-start: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 5px var(--sp-4) 7px;
+  text-align: start;
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  box-shadow: inset 0 1px 0 var(--c-hairline);
+}
+
+/* Short portrait screens cannot fit a readable body and twelve exposed cascade strips. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block-start: 0;
+    padding: 4px;
+  }
+
+  .card {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: auto;
+    transform: none;
+    order: 1;
+  }
+
+  .card[data-active='true'] {
+    order: 0;
+    height: min(55vh, 310px);
+  }
+
+  .cardHeader {
+    min-height: 44px;
+  }
+}
+
+/* ==========================================================================
+   Short and narrow landscape
+   ========================================================================== */
+@media (max-width: 980px) and (orientation: landscape) {
+  .grid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.95fr) minmax(13rem, 0.7fr);
+  }
+}
+
+@media (max-height: 620px) {
+  .grid {
+    gap: clamp(0.5rem, 1.4vw, 1.25rem);
+  }
+
+  .main {
+    gap: var(--sp-2);
+    padding-block: 0;
+  }
+
+  .title {
+    font-size: var(--fs-1);
+  }
+
+  .deck {
+    gap: 3px;
+    grid-auto-rows: minmax(1.9rem, 1fr);
+  }
+
+  .row {
+    padding: 2px var(--sp-2);
+    gap: var(--sp-2);
+  }
+
+  .rowText {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+
+  .rowTitle,
+  .rowPeriod {
+    font-size: var(--fs--2);
+    line-height: 1.25;
+  }
+
+  .rowPeriod {
+    white-space: nowrap;
+  }
+
+  .rowIndex {
+    display: none;
+  }
+
+  .head {
+    padding: var(--sp-3) var(--sp-4) var(--sp-2);
+  }
+
+  .scroll,
+  .tags {
+    padding-inline: var(--sp-4);
+  }
+
+  .tags {
+    padding-block-end: var(--sp-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardOpen {
+    animation: none;
+  }
+
+  .card,
+  .drawn,
+  .ghost {
+    transition: none;
+  }
+}

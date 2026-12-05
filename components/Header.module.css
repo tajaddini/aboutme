@@ -1,0 +1,465 @@
+/* Header: brand (morphing surname), section nav, CV, language toggle, mobile menu.
+   Control order inline-start → inline-end: sections · CV · language · menu. The language toggle always
+   sits on the end edge, so it never jumps when the other controls appear. */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+/* Soft veil so nav text stays legible over the particles; absent on the full-bleed landing. */
+.header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -70% 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(11 15 14 / 0.78), rgb(11 15 14 / 0));
+  pointer-events: none;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+.header[data-landing='true']::before {
+  opacity: 0;
+}
+
+.brand {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 11;
+  font-size: var(--brand-fs);
+  font-weight: 860;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--c-text);
+  transform-origin: 0 0;
+  transform: translate(var(--brand-x, 0px), var(--brand-y, 0px)) scale(var(--brand-s, 1));
+  transition: transform var(--brand-dur, 0ms) var(--ease-in-out) var(--brand-delay, 0ms);
+  opacity: 0;
+}
+
+.brand[data-ready='true'] {
+  opacity: 1;
+}
+
+:lang(fa) .brand {
+  letter-spacing: 0;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.brand:focus-visible {
+  outline-offset: 8px;
+}
+
+.nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 0.3rem + 1.4vw, 2rem);
+}
+
+.sections {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 0.2rem + 1vw, 1.5rem);
+  transition:
+    opacity 600ms var(--ease-out) calc(var(--dur-section) * 0.45),
+    visibility 0s linear calc(var(--dur-section) * 0.45);
+}
+
+/* On the landing only the language toggle (and the phone menu) show; hidden controls leave the flow. */
+.header[data-landing='true'] .sections,
+.header[data-landing='true'] .nav > .cv {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 320ms var(--ease-in),
+    visibility 0s linear 320ms;
+}
+
+.header[data-landing='true'] .nav > .cv {
+  position: absolute;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.15rem;
+  font-size: var(--fs--1);
+  font-weight: 560;
+  color: var(--c-muted);
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--c-text);
+}
+
+.link[aria-current='true'] {
+  color: var(--c-crest);
+}
+
+.tick {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-mallard-800);
+  overflow: hidden;
+}
+
+.tick::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--c-crest);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left;
+  transition: transform 900ms var(--ease-out);
+}
+
+:dir(rtl) .tick::after {
+  transform-origin: right;
+}
+
+.lang {
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: var(--fs--1);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--c-pearl-light);
+  background: var(--c-mallard-800);
+  transition:
+    background var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.lang:hover {
+  background: var(--c-mallard-700);
+  color: var(--c-text);
+}
+
+.lang:active {
+  background: var(--c-mallard-900);
+  transform: scale(0.96);
+}
+
+.cv {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: var(--fs--1);
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--c-on-accent);
+  background: var(--c-crest);
+  transition:
+    background var(--dur-2) var(--ease-out),
+    transform var(--dur-1) var(--ease-out),
+    opacity 600ms var(--ease-out) calc(var(--dur-section) * 0.45),
+    visibility 0s linear calc(var(--dur-section) * 0.45);
+}
+
+.cv:hover {
+  background: var(--c-pearl-light);
+}
+
+.cv:active {
+  background: var(--c-crest-deep);
+  transform: scale(0.97);
+}
+
+.cv svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+/* Mobile nav: progress dots + menu button + sheet. */
+.menuButton,
+.progress,
+.sheet,
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sections,
+  .nav > .cv {
+    display: none;
+  }
+
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin-inline-end: auto;
+    transition: opacity 600ms var(--ease-out) calc(var(--dur-section) * 0.45);
+  }
+
+  .header[data-landing='true'] .progress {
+    opacity: 0;
+    transition: opacity 320ms var(--ease-in);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--c-mallard-700);
+    transition:
+      background var(--dur-2),
+      width var(--dur-3) var(--ease-out);
+  }
+
+  .dot[data-on='true'] {
+    width: 18px;
+    border-radius: 3px;
+    background: var(--c-crest);
+  }
+
+  .menuButton {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--c-mallard-800);
+    color: var(--c-pearl-light);
+    transition:
+      background var(--dur-2),
+      transform var(--dur-1) var(--ease-out);
+  }
+
+  .menuButton:hover,
+  .menuButton[aria-expanded='true'] {
+    background: var(--c-mallard-700);
+    color: var(--c-text);
+  }
+
+  .menuButton:active {
+    transform: scale(0.93);
+  }
+
+  /* Three bars that fold into a cross. */
+  .bars {
+    position: relative;
+    width: 18px;
+    height: 14px;
+  }
+
+  .bars i {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      opacity var(--dur-2);
+  }
+
+  .bars i:nth-child(1) {
+    top: 0;
+  }
+
+  .bars i:nth-child(2) {
+    top: 6px;
+  }
+
+  .bars i:nth-child(3) {
+    top: 12px;
+  }
+
+  .menuButton[aria-expanded='true'] .bars i:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .menuButton[aria-expanded='true'] .bars i:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  .menuButton[aria-expanded='true'] .bars i:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgb(5 8 7 / 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      visibility 0s;
+  }
+
+  .header > .backdrop[data-open='false'] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-2) var(--ease-in),
+      visibility 0s linear var(--dur-2);
+  }
+
+  .sheet {
+    position: fixed;
+    z-index: 3;
+    inset: calc(var(--header-h) - 0.2rem) var(--gutter) auto;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.6rem;
+    border-radius: var(--radius-l);
+    background: var(--c-bg-raised);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+    transform-origin: top right;
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s;
+  }
+
+  :dir(rtl) .sheet {
+    transform-origin: top left;
+  }
+
+  .sheet[data-open='false'] {
+    opacity: 0;
+    transform: scale(0.96) translateY(-8px);
+    visibility: hidden;
+    transition:
+      opacity var(--dur-2) var(--ease-in),
+      transform var(--dur-2) var(--ease-in),
+      visibility 0s linear var(--dur-2);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr auto;
+    align-items: center;
+    padding: 0.85rem 0.9rem;
+    border-radius: var(--radius-m);
+    font-size: var(--fs-2);
+    font-weight: 640;
+    line-height: 1.2;
+    color: var(--c-text);
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      background var(--dur-2) var(--ease-out),
+      transform var(--dur-1) var(--ease-out),
+      opacity var(--dur-3) var(--ease-out) calc(var(--i, 0) * 55ms + 80ms);
+  }
+
+  .sheet[data-open='true'] .item {
+    opacity: 1;
+    transform: none;
+  }
+
+  .item:hover {
+    background: var(--c-bg-raised-2);
+  }
+
+  .sheet[data-open='true'] .item:active {
+    background: var(--c-mallard-800);
+    transform: scale(0.985);
+  }
+
+  .item[aria-current='true'] {
+    color: var(--c-crest);
+  }
+
+  .num {
+    font-size: var(--fs--1);
+    font-weight: 560;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .item[aria-current='true'] .num {
+    color: var(--c-crest);
+  }
+
+  .here {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-crest);
+    transform: scale(0);
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  .item[aria-current='true'] .here {
+    transform: scale(1);
+  }
+
+  .sheet .cv {
+    display: inline-flex;
+    justify-content: center;
+    margin: var(--sp-2) 0.3rem 0.3rem;
+    padding: 0.75rem 1rem;
+    font-size: var(--fs-0);
+    opacity: 0;
+    transition:
+      background var(--dur-2) var(--ease-out),
+      transform var(--dur-1) var(--ease-out),
+      opacity var(--dur-3) var(--ease-out) 320ms;
+  }
+
+  .sheet[data-open='true'] .cv {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand,
+  .sections,
+  .cv,
+  .sheet,
+  .item,
+  .backdrop {
+    transition: none !important;
+  }
+}
+
+.header:not([data-landing]) {
+  position: relative;
+  height: auto;
+  padding-block: var(--sp-4);
+  justify-content: center;
+}
+
+.header:not([data-landing]) :is(.brand, .progress, .menuButton, .sheet, .backdrop) {
+  display: none;
+}
+
+.header:not([data-landing]) :is(.nav, .sections) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.header:not([data-landing]) .cv {
+  display: inline-flex;
+}

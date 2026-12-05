@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Design tokens
+   Contrast of every text/background pair (all states) is verified by
+   `npm run check:contrast` (scripts/check-contrast.mjs) — keep both in sync.
+   ========================================================================== */
+:root {
+  /* Surfaces */
+  --c-bg: #0b0f0e;
+  --c-bg-sunken: #070a09;
+  --c-bg-raised: #121a18;
+  --c-bg-raised-2: #18221f;
+  --c-card-current: #12302a;
+  --c-card-current-hover: #173a33;
+  --c-card-past: #161c1b;
+  --c-card-past-hover: #1c2422;
+
+  /* Text */
+  --c-text: #eef3f1;
+  --c-muted: #9db0aa;
+  --c-faint: #7f948d; /* large/decorative text only (≥ 4.5:1 on bg, not on raised fills) */
+
+  /* Mallard (primary) */
+  --c-mallard-900: #0c2a25;
+  --c-mallard-800: #123f37;
+  --c-mallard-700: #1f5a4e;
+  --c-mallard-600: #2f7a69;
+  --c-mallard-400: #4f9fa0;
+  --c-pearl: #8ccbb8;
+  --c-pearl-light: #b9e3d6;
+  --c-pearl-sky: #a9d6e4;
+
+  /* Golden crest (accent) */
+  --c-crest: #d9a24e;
+  --c-crest-deep: #c98a3b;
+  --c-copper: #c4703a;
+  --c-on-accent: #0b0f0e;
+
+  --c-focus: var(--c-crest);
+  --c-hairline: rgb(140 203 184 / 0.14);
+
+  /* Typography */
+  --font-ui: 'Vazirmatn Variable', 'Vazirmatn', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --fs--2: clamp(0.72rem, 0.7rem + 0.1vw, 0.8rem);
+  --fs--1: clamp(0.82rem, 0.79rem + 0.15vw, 0.92rem);
+  --fs-0: clamp(0.95rem, 0.9rem + 0.25vw, 1.08rem);
+  --fs-1: clamp(1.08rem, 0.98rem + 0.45vw, 1.32rem);
+  --fs-2: clamp(1.3rem, 1.12rem + 0.9vw, 1.8rem);
+  --fs-3: clamp(1.65rem, 1.3rem + 1.6vw, 2.6rem);
+  --fs-4: clamp(2.1rem, 1.55rem + 2.7vw, 3.7rem);
+  /* Surname size, shared by the header brand and the landing slot (both must match). */
+  --brand-fs: clamp(2.9rem, min(1.1rem + 8.4vw, 14.5vh), 9.75rem);
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-body: 1.65;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --gutter: clamp(1.15rem, 0.6rem + 3vw, 4rem);
+  --header-h: clamp(3.75rem, 3.2rem + 1.6vw, 5rem);
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.9, 0.4);
+  --dur-1: 140ms;
+  --dur-2: 280ms;
+  --dur-3: 560ms;
+  --dur-section: 2600ms; /* = SECTION_TRANSITION_MS */
+  --tp: 1; /* live transition progress, written by the section controller */
+
+  color-scheme: dark;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --brand-fs: min(calc((100vw - 2 * var(--gutter)) / 6.4), 14.5vh);
+  }
+
+  :root:lang(fa) {
+    --brand-fs: min(calc((100vw - 2 * var(--gutter)) / 4.7), 14.5vh);
+  }
+}
+
+@media (min-aspect-ratio: 2/1) and (min-width: 1500px) {
+  :root {
+    --brand-fs: clamp(4rem, 17vh, 11rem);
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --brand-fs: clamp(2.4rem, 17vh, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur-section: 0ms;
+  }
+}
+
+/* ==========================================================================
+   Base + interaction policy (no selection, no drag ghosts, visible focus)
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-0);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-section],
+html[data-section] body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+::selection {
+  background: transparent;
+}
+
+img,
+svg,
+a,
+canvas {
+  -webkit-user-drag: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-s);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Long text scrolls natively before the section advances (see lib/sections/input.ts). */
+[data-scroll-region] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-mallard-700) transparent;
+}
+
+[data-particle-input] {
+  touch-action: pinch-zoom;
+}
+
+/* ==========================================================================
+   Particle stage
+   ========================================================================== */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1200ms var(--ease-out);
+}
+
+.stage[data-ready='true'] {
+  opacity: 1;
+}
+
+html:has(.stage[data-static='true']) {
+  --dur-section: 0ms;
+}
+
+.stage[data-static='true'] {
+  transition: none;
+}
+
+/* ==========================================================================
+   Sections (stacked full-viewport layers, swapped by the controller)
+   ========================================================================== */
+.section[data-state] {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 420ms var(--ease-in),
+    visibility 0s linear 420ms;
+}
+
+.section[data-state='active'],
+.section[data-state='entering'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.section[data-state='entering'] {
+  transition:
+    opacity 700ms var(--ease-out) calc(var(--dur-section) * 0.7),
+    visibility 0s linear calc(var(--dur-section) * 0.7);
+}
+
+.section[data-state='active'] {
+  transition:
+    opacity var(--dur-3) var(--ease-out),
+    visibility 0s;
+}
+
+.section[data-state='leaving'] {
+  visibility: visible;
+}
+
+.section [data-reveal] {
+  transition: transform 900ms var(--ease-out), opacity 900ms var(--ease-out);
+}
+
+.section[data-state='leaving'] [data-reveal] {
+  transform: translateY(-12px);
+  opacity: 0;
+  transition-duration: 420ms;
+  transition-timing-function: var(--ease-in);
+}
+
+.section[data-state='idle'] [data-reveal] {
+  transform: translateY(18px);
+  opacity: 0;
+}
+
+.section[data-state='entering'] [data-reveal] {
+  transition-delay: calc(var(--dur-section) * 0.72 + var(--reveal-i, 0) * 70ms);
+}
+
+.section__inner {
+  position: absolute;
+  inset: var(--header-h) var(--gutter) var(--gutter);
+}
+
+.section:not([data-state]) {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: var(--sp-6) var(--gutter);
+}
+
+.section:not([data-state]) .section__inner {
+  position: static;
+}
+
+.static-content,
+.static-content article {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.static-content article {
+  padding: var(--sp-4);
+  background: var(--c-bg-raised);
+  border-radius: var(--radius-m);
+}
+
+.eyebrow {
+  font-size: var(--fs--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-crest);
+}
+
+:lang(fa) .eyebrow {
+  letter-spacing: 0;
+}
+
+.heading {
+  font-size: var(--fs-3);
+  line-height: var(--lh-tight);
+  font-weight: 760;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.prose {
+  color: var(--c-muted);
+  font-size: var(--fs-0);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+.prose p + p {
+  margin-top: var(--sp-4);
+}
+
+.prose strong {
+  color: var(--c-text);
+  font-weight: 650;
+}
+
+.prose ul {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.prose li {
+  position: relative;
+  padding-inline-start: 1.1em;
+}
+
+.prose li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.72em;
+  width: 0.38em;
+  height: 0.38em;
+  border-radius: 50%;
+  background: var(--c-mallard-400);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  background: var(--c-mallard-800);
+  color: var(--c-pearl-light);
+  font-size: var(--fs--1);
+  font-weight: 520;
+  line-height: 1.5;
+}
+
+.label {
+  font-size: var(--fs--2);
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-pearl);
+}
+
+:lang(fa) .label {
+  letter-spacing: 0;
+  font-size: var(--fs--1);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .section[data-state],
+  .section [data-reveal] {
+    transition: none !important;
+  }
+}

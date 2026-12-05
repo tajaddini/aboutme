@@ -1,0 +1,227 @@
+/* Skills — particle icon (anchor), the category die and the detail panel.
+   Structures: icon over die beside the panel (landscape), three columns (wide and short landscape),
+   one column (portrait). Rows are sized so the anchor and the die never collide with the panel. */
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon panel'
+    'die panel';
+  column-gap: clamp(1.75rem, 4.5vw, 5.5rem);
+  row-gap: var(--sp-3);
+  align-items: center;
+  min-height: 0;
+}
+
+.icon {
+  grid-area: icon;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.dieSlot {
+  --die-size: clamp(8.5rem, 25vh, 15rem);
+  grid-area: die;
+  justify-self: center;
+  align-self: center;
+  width: var(--die-size);
+  height: var(--die-size);
+}
+
+.panel {
+  grid-area: panel;
+  align-self: center;
+  display: grid;
+  gap: var(--sp-4);
+  align-content: center;
+  max-height: 100%;
+  min-height: 0;
+  padding: var(--sp-2) 6px;
+}
+
+.head {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.title {
+  font-size: var(--fs-3);
+}
+
+.selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  padding: 0.42rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--c-bg-raised-2);
+  color: var(--c-muted);
+  font-size: var(--fs--1);
+  font-weight: 580;
+  line-height: 1.3;
+  transition:
+    background var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+
+.chip:hover {
+  background: var(--c-mallard-800);
+  border-color: rgb(140 203 184 / 0.25);
+  color: var(--c-text);
+}
+
+.chip[aria-selected='true'] {
+  background: var(--c-crest);
+  border-color: var(--c-crest);
+  color: var(--c-on-accent);
+}
+
+.chip[aria-selected='true']:hover {
+  background: #e2b163;
+  border-color: #e2b163;
+}
+
+.body {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+}
+
+.summary {
+  color: var(--c-text);
+  font-size: var(--fs-1);
+  font-weight: 560;
+  line-height: var(--lh-snug);
+  text-wrap: balance;
+}
+
+.body .prose {
+  font-size: var(--fs--1);
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--sp-1) var(--sp-4);
+  margin-top: var(--sp-2);
+}
+
+.items li {
+  position: relative;
+  padding-inline-start: 0.95em;
+  color: var(--c-muted);
+  font-size: var(--fs--1);
+  line-height: 1.5;
+}
+
+.items li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.6em;
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--c-mallard-400);
+}
+
+/* Ultra-wide and large desktops: the die gets its own column between icon and text. */
+@media (min-width: 1400px) and (orientation: landscape) {
+  .root {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.76fr) minmax(0, 1.14fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'icon die panel';
+    column-gap: clamp(2rem, 3.4vw, 4.5rem);
+  }
+
+  .dieSlot {
+    --die-size: clamp(10.5rem, 30vh, 19rem);
+  }
+}
+
+/* Phones and tablets in portrait: icon hero, compact die, then the panel (scrolls on its own). */
+@media (orientation: portrait) and (max-width: 899px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.92fr) auto minmax(0, 1.08fr);
+    grid-template-areas:
+      'icon'
+      'die'
+      'panel';
+    row-gap: var(--sp-2);
+  }
+
+  .dieSlot {
+    --die-size: clamp(6.75rem, 19svh, 10rem);
+  }
+
+  .panel {
+    align-content: start;
+    gap: var(--sp-3);
+  }
+
+  .title {
+    font-size: var(--fs-2);
+  }
+
+  .selector {
+    gap: 0.4rem;
+  }
+
+  .chip {
+    padding: 0.3rem 0.7rem;
+    font-size: var(--fs--2);
+  }
+
+  .items {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
+}
+
+/* Short landscape (phones on their side): three columns, everything within the viewport height. */
+@media (max-height: 560px) and (min-width: 560px) and (orientation: landscape) {
+  .root {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 0.6fr) minmax(0, 1.2fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'icon die panel';
+    column-gap: var(--sp-4);
+  }
+
+  .dieSlot {
+    --die-size: min(100%, 10.5rem);
+  }
+
+  .panel {
+    gap: var(--sp-2);
+  }
+
+  .title {
+    font-size: var(--fs-2);
+  }
+
+  .selector {
+    gap: 0.35rem;
+  }
+
+  .chip {
+    padding: 0.28rem 0.65rem;
+    font-size: var(--fs--2);
+  }
+
+  .summary {
+    font-size: var(--fs-0);
+  }
+
+  .items {
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  }
+}
